@@ -15,19 +15,21 @@ export function Avatar({
   handle,
   size,
   square,
+  className,
 }: {
   src: string | null;
   handle: string;
   size: number;
   /** Rounded square, for business logos. */
   square?: boolean;
+  className?: string;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = src && failedSrc !== src;
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden ${square ? "rounded-[22%]" : "rounded-full"}`}
+      className={`relative shrink-0 overflow-hidden ${square ? "rounded-[22%]" : "rounded-full"} ${className ?? ""}`}
       style={{ width: size, height: size, background: colorFor(handle) }}
     >
       <span

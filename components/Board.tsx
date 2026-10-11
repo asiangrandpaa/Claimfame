@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  LuArrowRight,
+  LuArrowDown,
+  LuArrowUpRight,
   LuAsterisk,
   LuChevronDown,
   LuChevronRight,
@@ -12,6 +13,8 @@ import {
   LuCrown,
   LuLayoutGrid,
   LuLink2,
+  LuLock,
+  LuSparkles,
   LuStore,
   LuUser,
 } from "react-icons/lu";
@@ -78,7 +81,10 @@ export function Board({ listings }: { listings: Listing[] }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<ClaimSummary | null>(null);
   // Shown in the error box under the claim bar after pressing "Claim rank".
-  const [error, setError] = useState<{ field: "link" | "niche" | "amount"; message: string } | null>(null);
+  const [error, setError] = useState<{
+    field: "link" | "niche" | "amount";
+    message: string;
+  } | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const claimCardRef = useRef<HTMLDivElement>(null);
@@ -278,6 +284,12 @@ export function Board({ listings }: { listings: Listing[] }) {
   const filtered = board;
   const shown = filtered.slice(0, visible);
 
+  // "all-time", "today", or "in Fitness" etc., for the hero copy.
+  const boardName = [tab === "today" ? "today" : "all-time", scope !== "all" ? `in ${shortNiche(scope)}` : null]
+    .filter(Boolean)
+    .join(" ");
+  const topFaces = rankBoard(listings, "all").slice(0, 4);
+
   const pendingHandle = !parsed.ok && parsed.needsPlatform ? parsed.handle : null;
 
   // Price to take a row's rank, or null when it can't be "claimed" (it's the pasted
@@ -291,7 +303,10 @@ export function Board({ listings }: { listings: Listing[] }) {
     setAmount(price);
     setNotice(null);
     setError(null);
-    claimCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    claimCardRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
     setFlash(true);
     setTimeout(() => setFlash(false), 1600);
     if (!input) setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 450);
@@ -299,102 +314,197 @@ export function Board({ listings }: { listings: Listing[] }) {
 
   return (
     <>
-      {/* ----- Hero ----- */}
-      <section className="pt-12 pb-14 text-center sm:pt-16 sm:pb-20">
-        <p className="flex items-center justify-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-muted">
-          <LuAsterisk className="h-4 w-4 text-accent" aria-hidden /> A LITTLE FAME. A LOT OF AUDACITY.
-        </p>
+      {/* ----- Hero: pitch on the left, claim card on the right ----- */}
+      <section className="grid items-center gap-7 pt-6 pb-9 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-14 lg:pt-7 lg:pb-7">
+        <div>
+          <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] text-muted">
+            <LuAsterisk className="h-4 w-4 text-accent" aria-hidden /> A LITTLE FAME. A LOT OF AUDACITY.
+          </p>
 
-        <h1 className="mt-6 font-display text-[clamp(40px,11vw,84px)] leading-[1.02] font-semibold tracking-[-0.055em]">
-          <span className="block">
+          <h1 className="mt-5 font-display text-[clamp(44px,8vw,72px)] leading-[1] font-semibold tracking-[-0.055em]">
             Claim{" "}
             <span className="relative inline-block">
               #{targetRank}
               <CrownDoodle />
             </span>
-          </span>
-          {scope !== "all" && (
-            <span className="mt-2 flex items-center justify-center gap-2 text-[0.42em] tracking-[-0.03em] text-text/90">
-              in <NicheIcon niche={scope} className="h-[0.9em] w-[0.9em] text-accent" /> {scope}
-            </span>
-          )}
-          <span className="mt-1 flex items-center justify-center gap-2.5 sm:gap-4">
-            for
+            {scope !== "all" && (
+              <span className="mt-2 flex items-center gap-2 text-[0.38em] tracking-[-0.03em] text-text/90">
+                in <NicheIcon niche={scope} className="h-[0.9em] w-[0.9em] text-accent" /> {scope}
+              </span>
+            )}
+          </h1>
+
+          <div className="mt-3 flex items-center gap-3 sm:gap-4">
             <StepButton
               dir={-1}
               onStep={step}
               disabled={target <= minTotal(self)}
-              className="h-8 w-8 sm:h-11 sm:w-11"
+              className="h-10 w-10 border border-accent/20 sm:h-12 sm:w-12"
             />
-            <span className="num text-accent">
+            <span className="num font-display text-[clamp(44px,8vw,72px)] leading-none font-semibold tracking-[-0.055em] text-accent">
               {dollars(target)}
-              <span className="text-accent">.</span>
             </span>
-            <StepButton dir={1} onStep={step} className="h-8 w-8 sm:h-11 sm:w-11" />
-          </span>
-        </h1>
+            <StepButton dir={1} onStep={step} className="h-10 w-10 border border-accent/20 sm:h-12 sm:w-12" />
+          </div>
 
-        <p className="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-muted">
-          The internet has favorites. Put yourself, or yours, on top.
-        </p>
+          <p className="mt-4 text-sm text-muted">
+            You&apos;d hold <b className="font-semibold text-accent">#{targetRank}</b> {boardName}. Adjust your amount
+            to find your spot.
+          </p>
+
+          <p className="mt-5 hidden text-lg leading-snug text-muted sm:block">
+            The internet has favorites.
+            <br />
+            Put yourself, or yours, on top.
+          </p>
+
+          <a href="#board-title" className="group mt-6 hidden items-center gap-3 text-sm sm:inline-flex">
+            {listings.length > 0 && (
+              <span className="flex -space-x-2.5">
+                {topFaces.map((l) => (
+                  <Avatar
+                    key={l.id}
+                    src={l.avatar_url}
+                    handle={l.handle}
+                    size={34}
+                    square={l.platform === "website"}
+                    className="ring-2 ring-bg"
+                  />
+                ))}
+              </span>
+            )}
+            <span>
+              {listings.length > 0 ? (
+                <>
+                  <b className="font-medium text-text">{listings.length.toLocaleString("en-US")} on the board.</b>{" "}
+                  <span className="text-muted">One top spot.</span>
+                </>
+              ) : (
+                <>
+                  <b className="font-medium text-text">The board is empty.</b>{" "}
+                  <span className="text-muted">#1 is wide open.</span>
+                </>
+              )}
+            </span>
+            <LuArrowDown className="h-4 w-4 text-muted transition group-hover:translate-y-0.5 group-hover:text-accent" />
+          </a>
+        </div>
 
         {/* Claim card */}
-        <div
-          ref={claimCardRef}
-          className="relative mx-auto mt-9 max-w-3xl scroll-mt-24 rounded-2xl border border-[#373d2e] bg-surface p-3 text-left sm:p-4"
-        >
+        <div ref={claimCardRef} className="relative scroll-mt-24 rounded-[22px] border border-[#373d2e] bg-surface p-5">
           <span
             className="absolute -top-px left-6 h-0.5 w-1/2 bg-gradient-to-r from-accent/70 to-transparent"
             aria-hidden
           />
-          <div className="flex flex-col gap-2.5 sm:flex-row">
-            <label
-              className={`flex h-13 w-full items-center gap-2.5 rounded-xl border bg-bg px-4 transition-shadow duration-300 focus-within:border-accent/60 focus-within:shadow-[0_0_0_3px] focus-within:shadow-accent/10 sm:flex-1 ${
-                flash
-                  ? "border-accent shadow-[0_0_0_4px] shadow-accent/35"
-                  : error?.field === "link"
-                    ? "border-[#c2654f]"
-                    : "border-[#363d2d]"
-              }`}
-            >
-              {parsed.ok ? (
-                <Avatar
-                  src={existing?.avatar_url ?? avatarUrl(parsed.platform, parsed.handle)}
-                  handle={parsed.handle}
-                  size={26}
-                  square={parsed.platform === "website"}
-                />
-              ) : (
-                <LuLink2 className="h-4.5 w-4.5 shrink-0 text-faint" aria-hidden />
-              )}
-              <input
-                ref={inputRef}
-                value={input}
-                onChange={(e) => onInput(e.target.value)}
-                placeholder="Paste a profile or website link"
-                inputMode="url"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                aria-label="Profile or website link"
-                className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-faint"
-              />
-              {input && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onInput("");
-                    setAmount(null);
-                  }}
-                  className="text-xl leading-none text-muted"
-                  aria-label="Clear"
-                >
-                  ×
-                </button>
-              )}
-            </label>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-muted">YOUR SPOT IS WAITING</p>
+              <h2 className="mt-1 font-display text-[22px] font-medium tracking-[-0.04em]">Make a little noise.</h2>
+            </div>
+            <span className="grid h-10 w-10 shrink-0 rotate-6 place-items-center rounded-xl border border-[#3d4a2c] bg-[#26301b] text-accent">
+              <LuSparkles className="h-5 w-5" aria-hidden />
+            </span>
+          </div>
 
-            <div className="relative sm:w-56">
+          <label htmlFor="claim-link" className="mt-4 block text-sm font-medium">
+            Who are we making famous?
+          </label>
+          <div
+            className={`mt-2 flex h-12 items-center gap-2.5 rounded-xl border bg-bg px-4 transition-shadow duration-300 focus-within:border-accent/60 focus-within:shadow-[0_0_0_3px] focus-within:shadow-accent/10 ${
+              flash
+                ? "border-accent shadow-[0_0_0_4px] shadow-accent/35"
+                : error?.field === "link"
+                  ? "border-[#c2654f]"
+                  : "border-[#363d2d]"
+            }`}
+          >
+            {parsed.ok ? (
+              <Avatar
+                src={existing?.avatar_url ?? avatarUrl(parsed.platform, parsed.handle)}
+                handle={parsed.handle}
+                size={24}
+                square={parsed.platform === "website"}
+              />
+            ) : (
+              <LuLink2 className="h-4.5 w-4.5 shrink-0 text-faint" aria-hidden />
+            )}
+            <input
+              id="claim-link"
+              ref={inputRef}
+              value={input}
+              onChange={(e) => onInput(e.target.value)}
+              placeholder="Paste a profile or website link"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-faint"
+            />
+            {input && (
+              <button
+                type="button"
+                onClick={() => {
+                  onInput("");
+                  setAmount(null);
+                }}
+                className="text-xl leading-none text-muted"
+                aria-label="Clear"
+              >
+                ×
+              </button>
+            )}
+          </div>
+
+          {/* What was pasted */}
+          <div className="mt-2.5 min-h-5 text-[13px] text-muted">
+            {!input.trim() && (
+              <p className="flex items-center gap-2.5 text-faint">
+                {[...PLATFORMS, "website" as const].map((p) => (
+                  <PlatformIcon key={p} platform={p} className="h-4 w-4" />
+                ))}
+                <span>Any profile or website.</span>
+              </p>
+            )}
+            {parsed.ok && (
+              <p className="flex flex-wrap items-center gap-x-1.5">
+                <PlatformIcon platform={parsed.platform} className="h-3.5 w-3.5 text-text" />
+                <span className="font-medium text-text">{existing ? listingName(existing) : name}</span>
+                <span>
+                  {existingOnBoard
+                    ? `is #${existingOnBoard.rank} with ${dollars(existingOnBoard.total)}.`
+                    : existing
+                      ? "is already listed."
+                      : "is new to the board."}
+                </span>
+              </p>
+            )}
+            {pendingHandle && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span>
+                  Where is <b className="text-text">@{pendingHandle}</b>?
+                </span>
+                {PLATFORMS.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => {
+                      setPickedPlatform(p);
+                      setAmount(null);
+                      setError(null);
+                    }}
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-[#3b462b] bg-surface-2 px-2.5 text-xs text-text transition hover:border-accent"
+                  >
+                    <PlatformIcon platform={p} className="h-3.5 w-3.5" />
+                    {PLATFORM_LABEL[p]}
+                  </button>
+                ))}
+              </div>
+            )}
+            {notice && <p className="mt-1 text-text">{notice}</p>}
+          </div>
+
+          {(input.trim() || claimNiche || error?.field === "niche") && (
+            <div className="relative mt-3">
               <select
                 value={claimNiche}
                 onChange={(e) => {
@@ -403,12 +513,12 @@ export function Board({ listings }: { listings: Listing[] }) {
                 }}
                 disabled={!!existing}
                 aria-label={kind === "business" ? "Category" : "Niche"}
-                className={`h-13 w-full appearance-none rounded-xl border bg-bg pr-10 pl-4 text-sm outline-none focus:border-accent/60 disabled:opacity-60 ${
+                className={`h-12 w-full appearance-none rounded-xl border bg-bg pr-10 pl-4 text-sm outline-none focus:border-accent/60 disabled:opacity-60 ${
                   error?.field === "niche" ? "border-[#c2654f]" : "border-[#363d2d]"
                 } ${claimNiche ? "text-text" : "text-faint"}`}
               >
                 <option value="" disabled>
-                  {kind === "business" ? "Choose a category" : "Choose a niche"}
+                  {kind === "business" ? "Choose a category" : kind ? "Choose a niche" : "Choose a niche or category"}
                 </option>
                 {kind ? (
                   nichesFor(kind).map((n) => (
@@ -437,76 +547,47 @@ export function Board({ listings }: { listings: Listing[] }) {
               </select>
               <LuChevronDown className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-muted" />
             </div>
+          )}
 
-            <button
-              type="button"
-              onClick={onClaim}
-              className={`flex h-13 items-center justify-center gap-2 rounded-xl bg-accent px-6 font-semibold whitespace-nowrap text-accent-ink transition hover:-translate-y-px hover:bg-[#e0ff91] active:translate-y-0 ${
-                ready ? "" : "opacity-75"
-              }`}
-            >
-              Claim rank <LuArrowRight className="h-4.5 w-4.5" aria-hidden />
-            </button>
+          <div className="mt-4 flex items-center justify-between text-sm">
+            <span className="font-medium">Your claim amount</span>
+            <span className="text-[11px] tracking-[0.14em] text-muted">USD</span>
+          </div>
+          <div
+            className={`mt-2 flex h-14 items-center justify-between rounded-xl border bg-bg px-2 ${
+              error?.field === "amount" ? "border-[#c2654f]" : "border-[#363d2d]"
+            }`}
+          >
+            <StepButton
+              dir={-1}
+              onStep={step}
+              disabled={target <= minTotal(self)}
+              className="h-9.5 w-9.5 rounded-lg! border border-[#3d4a2c] bg-[#26301b]!"
+            />
+            <span className="num font-display text-[28px] font-semibold tracking-[-0.05em]">
+              <span className="text-muted">$</span>
+              {target.toLocaleString("en-US")}
+            </span>
+            <StepButton
+              dir={1}
+              onStep={step}
+              className="h-9.5 w-9.5 rounded-lg! border border-[#3d4a2c] bg-[#26301b]!"
+            />
           </div>
 
-          {/* Status */}
-          <div className="mt-3 min-h-5 px-1 text-[13px] text-muted">
-            {!input.trim() && !notice && (
-              <p className="flex items-center gap-2.5 text-faint">
-                {[...PLATFORMS, "website" as const].map((p) => (
-                  <PlatformIcon key={p} platform={p} className="h-3.5 w-3.5" />
-                ))}
-                <span>Instagram, YouTube, TikTok, X or any website</span>
-              </p>
-            )}
-
-            {parsed.ok && (
-              <p className="flex flex-wrap items-center gap-x-1.5">
-                <PlatformIcon platform={parsed.platform} className="h-3.5 w-3.5 text-text" />
-                <span className="font-medium text-text">{existing ? listingName(existing) : name}</span>
-                {existingOnBoard ? (
-                  <span>
-                    is #{existingOnBoard.rank} with {dollars(existingOnBoard.total)}. New total {dollars(target)}, you
-                    pay <b className="font-semibold text-accent">{dollars(charge)}</b>.
-                  </span>
-                ) : existing ? (
-                  <span>
-                    is listed. You pay <b className="font-semibold text-accent">{dollars(charge)}</b>.
-                  </span>
-                ) : (
-                  <span>
-                    is a new listing. You pay <b className="font-semibold text-accent">{dollars(charge)}</b> for #
-                    {targetRank}.
-                  </span>
-                )}
-              </p>
-            )}
-
-            {pendingHandle && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span>
-                  Where is <b className="text-text">@{pendingHandle}</b>?
-                </span>
-                {PLATFORMS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => {
-                      setPickedPlatform(p);
-                      setAmount(null);
-                      setError(null);
-                    }}
-                    className="flex h-9 items-center gap-1.5 rounded-lg border border-[#3b462b] bg-surface-2 px-3 text-xs text-text transition hover:border-accent"
-                  >
-                    <PlatformIcon platform={p} className="h-3.5 w-3.5" />
-                    {PLATFORM_LABEL[p]}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {notice && <p className="mt-1 text-text">{notice}</p>}
-          </div>
+          <p className="mt-3 flex items-center justify-center gap-2 text-center text-[13px] text-muted">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
+            <span>
+              This puts {parsed.ok ? (existing ? listingName(existing) : name) : "your pick"} at{" "}
+              <b className="font-semibold text-accent">#{targetRank}</b> {boardName}
+              {existing && (
+                <>
+                  {" "}
+                  · you pay <b className="font-semibold text-text">{dollars(charge)}</b>
+                </>
+              )}
+            </span>
+          </p>
 
           {/* Error box: a bad link shows as you type; everything else after pressing Claim rank. */}
           {(error || (!parsed.ok && !parsed.needsPlatform && input.trim())) && (
@@ -518,6 +599,20 @@ export function Board({ listings }: { listings: Listing[] }) {
               {error?.message ?? (!parsed.ok && !parsed.needsPlatform ? parsed.error : "")}
             </p>
           )}
+
+          <button
+            type="button"
+            onClick={onClaim}
+            className={`mt-3.5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-accent-ink transition hover:-translate-y-px hover:bg-[#e0ff91] active:translate-y-0 ${
+              ready ? "" : "opacity-95"
+            }`}
+          >
+            Claim rank <LuArrowUpRight className="h-5 w-5" aria-hidden />
+          </button>
+
+          <p className="mt-3 flex items-center justify-center gap-2 text-xs text-muted">
+            <LuLock className="h-3.5 w-3.5" aria-hidden /> No account. Just a little main character energy.
+          </p>
         </div>
       </section>
 
@@ -539,63 +634,66 @@ export function Board({ listings }: { listings: Listing[] }) {
               )}
             </p>
           </div>
-          <div className="flex gap-1 rounded-xl border border-line bg-[#171c12] p-1">
-            {(["all", "today"] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => switchTab(t)}
-                aria-pressed={tab === t}
-                className={`flex h-9 items-center gap-2 rounded-lg border px-4 text-sm transition ${
-                  tab === t
-                    ? "border-[#455735] bg-[#303b24] font-medium text-text"
-                    : "border-transparent text-muted hover:text-text"
-                }`}
-              >
-                {t === "all" ? (
-                  <>
-                    <LuCrown className="h-3.5 w-3.5 text-accent" aria-hidden /> All-time
-                  </>
-                ) : (
-                  <>
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> Today
-                  </>
-                )}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Creators / businesses */}
+            <div className="flex gap-1.5" role="group" aria-label="Show">
+              {(
+                [
+                  ["all", "All", LuLayoutGrid],
+                  ["creator", "Creators", LuUser],
+                  ["business", "Businesses", LuStore],
+                ] as const
+              ).map(([t, label, Icon]) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => switchType(t)}
+                  aria-pressed={type === t}
+                  className={`flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition ${
+                    type === t
+                      ? "border-[#455735] bg-[#303b24] font-medium text-text"
+                      : "border-line text-muted hover:text-text"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden /> {label}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-1 rounded-xl border border-line bg-[#171c12] p-1">
+              {(["all", "today"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => switchTab(t)}
+                  aria-pressed={tab === t}
+                  className={`flex h-9 items-center gap-2 rounded-lg border px-4 text-sm transition ${
+                    tab === t
+                      ? "border-[#455735] bg-[#303b24] font-medium text-text"
+                      : "border-transparent text-muted hover:text-text"
+                  }`}
+                >
+                  {t === "all" ? (
+                    <>
+                      <LuCrown className="h-3.5 w-3.5 text-accent" aria-hidden /> All-time
+                    </>
+                  ) : (
+                    <>
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> Today
+                    </>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-
-        {/* Creators / businesses */}
-        <div className="mt-5 flex gap-1.5" role="group" aria-label="Show">
-          {(
-            [
-              ["all", "All", LuLayoutGrid],
-              ["creator", "Creators", LuUser],
-              ["business", "Businesses", LuStore],
-            ] as const
-          ).map(([t, label, Icon]) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => switchType(t)}
-              aria-pressed={type === t}
-              className={`flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition ${
-                type === t
-                  ? "border-[#455735] bg-[#303b24] font-medium text-text"
-                  : "border-line text-muted hover:text-text"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden /> {label}
-            </button>
-          ))}
         </div>
 
         {/* Niche chips */}
         <div
           ref={chipsRef}
-          className="no-scrollbar -mx-4 mt-3 overflow-x-auto border-y border-line px-4 py-3 sm:mx-0 sm:px-0"
-          style={{ maskImage: "linear-gradient(90deg, #000 calc(100% - 28px), transparent)" }}
+          className="no-scrollbar -mx-4 mt-4 overflow-x-auto border-y border-line px-4 py-3 sm:mx-0 sm:px-0"
+          style={{
+            maskImage: "linear-gradient(90deg, #000 calc(100% - 28px), transparent)",
+          }}
         >
           <div className="flex w-max gap-1.5">
             {["all", ...chipNiches].map((n) => (
