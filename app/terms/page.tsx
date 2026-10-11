@@ -16,7 +16,8 @@ export default function TermsPage() {
       intro={
         <p>
           These terms cover your use of {SITE.name} (&quot;the site&quot;, &quot;we&quot;, &quot;us&quot;), operated by{" "}
-          {SITE.operator}. By using the site or making a payment, you agree to them.
+          {SITE.operator}, an individual based in {SITE.location}. By using the site or making a payment, you agree to
+          them.
         </p>
       }
     >

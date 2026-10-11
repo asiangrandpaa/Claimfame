@@ -14,8 +14,8 @@ export default function PrivacyPage() {
       updated={SITE.lastUpdated}
       intro={
         <p>
-          This policy explains what {SITE.name}, operated by {SITE.operator}, collects and why. We collect as little as
-          we can. There are no accounts, no ads, and no tracking cookies.
+          This policy explains what {SITE.name}, operated by {SITE.operator} ({SITE.location}), collects and why. We
+          collect as little as we can. There are no accounts, no ads, and no tracking cookies.
         </p>
       }
     >

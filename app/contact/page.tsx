@@ -25,11 +25,19 @@ export default function ContactPage() {
         </P>
       </Section>
 
-      <Section title="Business details">
+      <Section title="Who runs claimfame">
+        <P>
+          {SITE.name} is operated by {SITE.operator}, an individual based in {SITE.location}.
+        </P>
+      </Section>
+
+      <Section title="Grievance officer">
+        <P>
+          For complaints about a payment, a listing, or this site, contact our grievance officer. We acknowledge
+          complaints within 48 hours and aim to resolve them within 30 days.
+        </P>
         <P>
           {SITE.operator}
-          <br />
-          {SITE.address}
           <br />
           <A href={`mailto:${SITE.email}`}>{SITE.email}</A>
         </P>

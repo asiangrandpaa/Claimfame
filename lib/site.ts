@@ -5,8 +5,10 @@ export const SITE = {
   name: "claimfame.lol",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://claimfame.lol",
   email: "support@claimfame.lol",
-  operator: "[Your full legal name or business name]",
-  address: "[Street address, City, State, PIN, India]",
+  // Your legal name exactly as on your PAN card. Individuals can run this without a registered business.
+  operator: "[Your full name]",
+  // City and state only; your street address stays private (it goes in Razorpay's KYC form, not here).
+  location: "[City], [State], India",
   jurisdiction: "[City], India",
   lastUpdated: "October 11, 2026",
 };
