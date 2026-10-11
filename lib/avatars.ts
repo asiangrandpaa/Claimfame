@@ -1,4 +1,5 @@
 import "server-only";
+import { instagramGraphPhoto } from "./instagram";
 import { fetchPublic } from "./siteinfo";
 import type { Platform } from "./types";
 
@@ -94,7 +95,8 @@ async function siteIcon(host: string): Promise<AvatarImage | null> {
 export async function fetchAvatar(platform: Platform, handle: string): Promise<AvatarImage | null> {
   const src =
     platform === "instagram"
-      ? await instagramPhotoUrl(handle)
+      ? // The official API works from our servers; the page scrape only works from home connections (local dev).
+        ((await instagramGraphPhoto(handle)) ?? (await instagramPhotoUrl(handle)))
       : platform === "website"
         ? websiteLogoUrl(handle)
         : `https://unavatar.io/${platform}/${encodeURIComponent(handle)}?fallback=false`;

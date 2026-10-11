@@ -84,8 +84,8 @@ export default function PrivacyPage() {
           <li>Vercel, to host the site and count visits;</li>
           <li>Supabase, to store the board and run the live &ldquo;online&rdquo; count;</li>
           <li>
-            unavatar.io, Google&apos;s favicon service, and GitHub, to fetch public profile photos and logos for
-            listings;
+            Meta&apos;s official Instagram API, unavatar.io, Google&apos;s favicon service, and GitHub, to fetch public
+            profile photos and logos for listings;
           </li>
           <li>our email provider, to receive and answer messages.</li>
         </List>
