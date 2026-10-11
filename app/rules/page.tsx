@@ -46,8 +46,7 @@ export default function RulesPage() {
           </li>
           <li>
             Taking today&apos;s #1 costs at least ${TOP_PREMIUM} more than the most anyone spent since midnight UTC. One
-            payment counts on every board at once, so an amount that would put you within ${TOP_PREMIUM} of #1 on any of
-            them isn&apos;t allowed.
+            payment counts on every board at once: All-time, Today, and its category.
           </li>
           <li>
             Already on the board? Paste the same link or @handle again and raise the rank. The new total must be at

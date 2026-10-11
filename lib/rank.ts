@@ -4,7 +4,7 @@
 export const MIN_NEW = 1; // first payment for a new listing
 export const MIN_RAISE = 1; // raising an existing listing
 export const MAX_CHARGE = 999_999; // per payment; totals themselves are uncapped
-export const TOP_PREMIUM = 5;
+export const TOP_PREMIUM = 1; // how much more than the current #1 it takes to pass them
 
 export type Entry = { id: string; total: number; created_at: string };
 
@@ -43,8 +43,8 @@ export function minTotal(self?: Entry): number {
 /**
  * A payment adds the same `charge` to every board it counts toward (all-time, today,
  * and the niche versions of both). It's only allowed if, on every one of those boards,
- * the new total doesn't land between that board's #1 and #1 + $5. Otherwise you could
- * take #1 overall for $1 more just by claiming from a niche board.
+ * the new total doesn't land between that board's #1 and #1 + TOP_PREMIUM. Otherwise a niche
+ * claim could take #1 overall for less than the premium. (At a $1 premium this never blocks.)
  */
 export function chargeAllowed(boards: BoardCheck[], charge: number): boolean {
   if (!Number.isInteger(charge) || charge < MIN_RAISE || charge > MAX_CHARGE) return false;
