@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Board } from "@/components/Board";
 import { Footer } from "@/components/Footer";
@@ -20,11 +21,15 @@ export default function Home() {
   );
 }
 
+// connection(): the board must be read per request (cached ~15s by getListings), never frozen into the
+// prerendered page, or new listings and the midnight Today reset wouldn't show until the next payment.
 async function LiveBoard() {
+  await connection();
   return <Board listings={await getListings()} />;
 }
 
 async function FooterWithStats() {
+  await connection();
   const listings = await getListings();
   return <Footer revenueCents={listings.reduce((s, l) => s + l.total_cents, 0)} creators={listings.length} />;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { LuArrowLeft, LuArrowRight, LuArrowUpRight, LuCrown, LuImage, LuMousePointerClick } from "react-icons/lu";
 import { Avatar } from "@/components/Avatar";
@@ -41,6 +42,7 @@ export default function ListingPage({ params }: PageProps<"/l/[id]">) {
 
 async function Details({ params }: Pick<PageProps<"/l/[id]">, "params">) {
   const { id } = await params;
+  await connection(); // Ranks and clicks change constantly: read per request.
   const details = await getListingDetails(id);
   if (!details) {
     return (

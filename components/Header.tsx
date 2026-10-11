@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { LuArrowRight } from "react-icons/lu";
 import { getListings, getRecentEvents } from "@/lib/data";
@@ -34,6 +35,7 @@ export function Header() {
 }
 
 async function LiveStrip() {
+  await connection(); // Live numbers: read per request, not frozen into the prerendered page.
   const [listings, events] = await Promise.all([getListings(), getRecentEvents()]);
   const spentTodayCents = listings.reduce((s, l) => s + l.today_cents, 0);
   return (
