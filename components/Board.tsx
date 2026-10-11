@@ -321,10 +321,10 @@ export function Board({ listings }: { listings: Listing[] }) {
       <section className="grid items-center gap-7 pt-6 pb-9 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-14 lg:pt-7 lg:pb-7">
         <div>
           <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] text-muted">
-            <LuAsterisk className="h-4 w-4 text-accent" aria-hidden /> A LITTLE FAME. A LOT OF AUDACITY.
+            <LuAsterisk className="h-4 w-4 text-accent" aria-hidden /> THE TOP IS FOR SALE.
           </p>
 
-          <h1 className="mt-5 font-display text-[clamp(44px,8vw,72px)] leading-[1] font-semibold tracking-[-0.055em]">
+          <h1 className="mt-8 font-display text-[clamp(44px,8vw,72px)] leading-[1] font-semibold tracking-[-0.055em]">
             Claim{" "}
             <span className="relative inline-block">
               #{targetRank}
