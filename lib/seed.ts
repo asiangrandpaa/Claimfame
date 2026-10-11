@@ -1,0 +1,64 @@
+// Step 1 only: fake creators so the page can be previewed without a database.
+// Avatars use pravatar stock faces for the demo; real listings use unavatar.io.
+import { profileUrl } from "./platforms";
+import type { Listing, Platform, TickerEvent } from "./types";
+
+type Row = [handle: string, platform: Platform, niche: string, total: number, today: number, avatar: number | null];
+
+const ROWS: Row[] = [
+  ["fitwithraj", "instagram", "Fitness & Wellness", 1840, 120, 12],
+  ["priya.codes", "youtube", "AI & Tech", 1835, 0, 5],
+  ["moneywithmeera", "instagram", "Finance & Money", 1210, 210, 9],
+  ["thenomadkabir", "youtube", "Vlogging & Travel", 965, 45, 14],
+  ["glowbyananya", "tiktok", "Beauty & Fashion", 720, 0, 16],
+  ["streetfoodsid", "youtube", "Food", 640, 75, 33],
+  ["devhustles", "x", "Business & Make Money Online", 512, 0, 59],
+  ["laughwithlaksh", "instagram", "Comedy & Entertainment", 480, 30, 52],
+  ["pixelpooja", "instagram", "Art & Design", 455, 0, 23],
+  ["clutchgod.ark", "youtube", "Gaming & Streaming", 410, 55, 60],
+  ["learnwithtanvi", "youtube", "Education & Skills", 372, 0, 25],
+  ["quietquotes", "instagram", "Faceless & Theme Pages", 333, 20, null],
+  ["aimaxxing", "x", "AI & Tech", 301, 0, 68],
+  ["zara.fits", "tiktok", "Beauty & Fashion", 288, 15, 44],
+  ["sidelinebets", "x", "Finance & Money", 250, 0, 51],
+  ["chefnikhil", "instagram", "Food", 230, 40, 11],
+  ["runwithriya", "tiktok", "Fitness & Wellness", 199, 0, 47],
+  ["indiewalaa", "x", "Business & Make Money Online", 175, 0, 53],
+  ["mumbaimemes", "instagram", "Comedy & Entertainment", 150, 25, null],
+  ["kavya.travels", "instagram", "Vlogging & Travel", 132, 0, 26],
+  ["speedrunsam", "tiktok", "Gaming & Streaming", 110, 10, 57],
+  ["mathbymanav", "youtube", "Education & Skills", 96, 0, 15],
+  ["inkbyishaan", "instagram", "Art & Design", 80, 5, 67],
+  ["darkfacts.daily", "tiktok", "Faceless & Theme Pages", 64, 0, null],
+  ["promptpriya", "x", "AI & Tech", 50, 8, 32],
+  ["sliceoflife.aru", "youtube", "Vlogging & Travel", 35, 0, 41],
+  ["gymrat.dev", "instagram", "Fitness & Wellness", 21, 21, 7],
+  ["biryanibros", "tiktok", "Food", 14, 0, 70],
+  ["rohanreacts", "youtube", "Comedy & Entertainment", 11, 11, 3],
+  ["sketchwithsara", "tiktok", "Art & Design", 10, 10, 48],
+];
+
+const BASE = Date.UTC(2026, 8, 1);
+
+export const SEED_LISTINGS: Listing[] = ROWS.map(([handle, platform, niche, total, today, avatar], i) => ({
+  id: `seed-${i + 1}`,
+  platform,
+  handle,
+  profile_url: profileUrl(platform, handle),
+  avatar_url: avatar === null ? null : `https://i.pravatar.cc/240?img=${avatar}`,
+  niche,
+  total_cents: total * 100,
+  today_cents: today * 100,
+  created_at: new Date(BASE + i * 3_600_000 * 7).toISOString(),
+}));
+
+export const SEED_EVENTS: TickerEvent[] = [
+  { id: "e1", handle: "moneywithmeera", rank: 3, amount_cents: 21000 },
+  { id: "e2", handle: "gymrat.dev", rank: 27, amount_cents: 2100 },
+  { id: "e3", handle: "fitwithraj", rank: 1, amount_cents: 12000 },
+  { id: "e4", handle: "streetfoodsid", rank: 6, amount_cents: 7500 },
+  { id: "e5", handle: "clutchgod.ark", rank: 10, amount_cents: 5500 },
+  { id: "e6", handle: "chefnikhil", rank: 16, amount_cents: 4000 },
+  { id: "e7", handle: "thenomadkabir", rank: 4, amount_cents: 4500 },
+  { id: "e8", handle: "rohanreacts", rank: 29, amount_cents: 1100 },
+].map((e, i) => ({ ...e, created_at: new Date(BASE + i * 60_000).toISOString() }));

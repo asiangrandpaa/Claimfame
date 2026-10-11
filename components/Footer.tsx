@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { LuAsterisk } from "react-icons/lu";
+import { fromCents } from "@/lib/format";
+import { Logo } from "./Logo";
+
+const LINKS = [
+  { href: "/rules", label: "Rules" },
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/refunds", label: "Refunds" },
+  { href: "/contact", label: "Contact" },
+  { href: "/remove", label: "Remove my profile" },
+];
+
+export function Footer({ revenueCents, creators }: { revenueCents?: number; creators?: number }) {
+  return (
+    <footer className="mx-auto mt-16 w-full max-w-6xl px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6">
+      {revenueCents !== undefined && creators !== undefined && (
+        <div className="mb-10 flex flex-wrap items-baseline gap-x-8 gap-y-3 rounded-2xl border border-line bg-surface px-6 py-5">
+          <p className="flex items-baseline gap-2.5">
+            <span className="num font-display text-2xl font-medium tracking-tight">{fromCents(revenueCents)}</span>
+            <span className="text-xs text-muted">paid all-time</span>
+          </p>
+          <LuAsterisk className="h-5 w-5 self-center text-accent/60" aria-hidden />
+          <p className="flex items-baseline gap-2.5">
+            <span className="num font-display text-2xl font-medium tracking-tight">{creators.toLocaleString("en-US")}</span>
+            <span className="text-xs text-muted">creators on the board</span>
+          </p>
+        </div>
+      )}
+      <div className="flex flex-col gap-5 border-t border-line pt-7 sm:flex-row sm:items-center">
+        <div className="space-y-2">
+          <Logo small />
+          <p className="text-xs text-faint">A little fame. A lot of audacity.</p>
+        </div>
+        <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted sm:ml-auto">
+          {LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="transition hover:text-accent">
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </footer>
+  );
+}

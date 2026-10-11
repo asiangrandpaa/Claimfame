@@ -1,0 +1,93 @@
+"use client";
+
+import confetti from "canvas-confetti";
+import { useEffect, useState } from "react";
+import { LuDownload, LuShare } from "react-icons/lu";
+
+type Props = { cardUrl: string; handle: string; rank: number; nicheRank: number; niche: string; siteUrl: string };
+
+export function ShareCard({ cardUrl, handle, rank, nicheRank, niche, siteUrl }: Props) {
+  const [file, setFile] = useState<File | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const filename = `claimfame-${handle}-rank-${nicheRank}.png`;
+
+  useEffect(() => {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const colors = ["#d3fb65", "#f1f2e9", "#9fbf65"];
+      confetti({ particleCount: 140, spread: 80, origin: { y: 0.35 }, colors });
+      setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.3 }, colors }), 350);
+    }
+    // Fetch the card up front: iOS only allows navigator.share() straight from the tap.
+    let cancelled = false;
+    fetch(cardUrl)
+      .then((r) => (r.ok ? r.blob() : Promise.reject()))
+      .then((blob) => !cancelled && setFile(new File([blob], filename, { type: "image/png" })))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [cardUrl, filename]);
+
+  const download = () => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus("Saved. Now add it to your story.");
+  };
+
+  const share = async () => {
+    if (!file) return;
+    const data = {
+      files: [file],
+      text: `#${nicheRank} in ${niche} and #${rank} overall on claimfame.lol 👑 ${siteUrl}`,
+    };
+    if (navigator.canShare?.(data)) {
+      try {
+        await navigator.share(data);
+        setStatus(null);
+      } catch {
+        // Share sheet dismissed.
+      }
+    } else {
+      download();
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-center">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={cardUrl}
+        alt={`Share card: @${handle} is #${nicheRank} in ${niche} and #${rank} overall on claimfame.lol`}
+        width={1080}
+        height={1920}
+        className="aspect-[9/16] w-full max-w-[300px] rounded-2xl border border-line bg-surface shadow-[0_24px_80px_-24px] shadow-accent/25"
+      />
+      <div className="mt-6 grid w-full max-w-[340px] grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={share}
+          disabled={!file}
+          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-accent-ink transition hover:bg-[#e0ff91] disabled:opacity-60"
+        >
+          <LuShare className="h-4.5 w-4.5" aria-hidden /> Share to story
+        </button>
+        <button
+          type="button"
+          onClick={download}
+          disabled={!file}
+          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[#3b462b] bg-surface-2 font-medium transition hover:border-accent disabled:opacity-60"
+        >
+          <LuDownload className="h-4.5 w-4.5" aria-hidden /> Download
+        </button>
+      </div>
+      <p className="mt-3 min-h-5 text-center text-xs text-muted">
+        {status ?? "In Instagram's browser? Press and hold the card to save it."}
+      </p>
+    </div>
+  );
+}
