@@ -583,7 +583,8 @@ export function Board({ listings }: { listings: Listing[] }) {
                 onChange={(e) => {
                   const digits = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 7);
                   setDraft(digits);
-                  setAmount(digits ? Number(digits) : null);
+                  // An empty box (or just zeros) keeps the last amount rather than jumping to #1's price.
+                  if (digits) setAmount(Number(digits));
                   setTakeRank(null);
                   if (error?.field === "amount") setError(null);
                 }}

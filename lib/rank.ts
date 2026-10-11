@@ -1,7 +1,7 @@
 // Rank rules shared by the client (previews) and, later, the server (validation).
 // All amounts here are whole dollars.
 
-export const MIN_NEW = 10; // first payment for a new listing
+export const MIN_NEW = 1; // first payment for a new listing
 export const MIN_RAISE = 1; // raising an existing listing
 export const MAX_CHARGE = 999_999; // per payment; totals themselves are uncapped
 export const TOP_PREMIUM = 5;
@@ -35,7 +35,7 @@ export function priceForRank(sorted: Entry[], rank: number, self?: Entry): numbe
   return Math.max(floor, target.total + (rank === 1 ? TOP_PREMIUM : 1));
 }
 
-/** Lowest allowed total: $10 for a new listing, current + $1 when raising. */
+/** Lowest allowed total: $1 for a new listing, current + $1 when raising. */
 export function minTotal(self?: Entry): number {
   return self ? self.total + MIN_RAISE : MIN_NEW;
 }
