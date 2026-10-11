@@ -78,6 +78,9 @@ export function Board({ listings }: { listings: Listing[] }) {
   const [pickedPlatform, setPickedPlatform] = useState<Platform | null>(null);
   const [niche, setNiche] = useState(startNiche === "all" ? "" : startNiche);
   const [amount, setAmount] = useState<number | null>(null); // target total in dollars
+  // What's in the amount box while someone is typing; snapped to a valid total when they leave it.
+  const [draft, setDraft] = useState<string | null>(null);
+  const amountRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<ClaimSummary | null>(null);
   // Shown in the error box under the claim bar after pressing "Claim rank".
@@ -164,6 +167,7 @@ export function Board({ listings }: { listings: Listing[] }) {
 
   const step = (dir: 1 | -1, times: number) => {
     if (error?.field === "amount") setError(null);
+    setDraft(null);
     setAmount((prev) => {
       let v = normalize(prev ?? priceForRank(entries, 1, self));
       for (let i = 0; i < times; i++) {
@@ -341,9 +345,17 @@ export function Board({ listings }: { listings: Listing[] }) {
               disabled={target <= minTotal(self)}
               className="h-10 w-10 border border-accent/20 sm:h-12 sm:w-12"
             />
-            <span className="num font-display text-[clamp(44px,8vw,72px)] leading-none font-semibold tracking-[-0.055em] text-accent">
+            <button
+              type="button"
+              onClick={() => {
+                amountRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                amountRef.current?.focus({ preventScroll: true });
+              }}
+              title="Type an amount"
+              className="num cursor-text font-display text-[clamp(44px,8vw,72px)] leading-none font-semibold tracking-[-0.055em] text-accent"
+            >
               {dollars(target)}
-            </span>
+            </button>
             <StepButton dir={1} onStep={step} className="h-10 w-10 border border-accent/20 sm:h-12 sm:w-12" />
           </div>
 
@@ -554,7 +566,7 @@ export function Board({ listings }: { listings: Listing[] }) {
             <span className="text-[11px] tracking-[0.14em] text-muted">USD</span>
           </div>
           <div
-            className={`mt-2 flex h-14 items-center justify-between rounded-xl border bg-bg px-2 ${
+            className={`mt-2 flex h-14 items-center justify-between rounded-xl border bg-bg px-2 transition-shadow focus-within:border-accent/60 focus-within:shadow-[0_0_0_3px] focus-within:shadow-accent/10 ${
               error?.field === "amount" ? "border-[#c2654f]" : "border-[#363d2d]"
             }`}
           >
@@ -564,10 +576,33 @@ export function Board({ listings }: { listings: Listing[] }) {
               disabled={target <= minTotal(self)}
               className="h-9.5 w-9.5 rounded-lg! border border-[#3d4a2c] bg-[#26301b]!"
             />
-            <span className="num font-display text-[28px] font-semibold tracking-[-0.05em]">
+            <label className="num flex min-w-0 flex-1 items-center justify-center font-display text-[28px] font-semibold tracking-[-0.05em]">
               <span className="text-muted">$</span>
-              {target.toLocaleString("en-US")}
-            </span>
+              <input
+                ref={amountRef}
+                value={draft ?? target.toLocaleString("en-US")}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 7);
+                  setDraft(digits);
+                  setAmount(digits ? Number(digits) : null);
+                  setTakeRank(null);
+                  if (error?.field === "amount") setError(null);
+                }}
+                onFocus={(e) => e.target.select()}
+                onBlur={() => {
+                  if (draft !== null) setAmount(target);
+                  setDraft(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                }}
+                inputMode="numeric"
+                autoComplete="off"
+                aria-label="Claim amount in US dollars"
+                style={{ width: `${Math.max(2, (draft ?? target.toLocaleString("en-US")).length) + 0.5}ch` }}
+                className="min-w-0 bg-transparent text-left outline-none"
+              />
+            </label>
             <StepButton
               dir={1}
               onStep={step}
@@ -580,6 +615,12 @@ export function Board({ listings }: { listings: Listing[] }) {
             <span>
               This puts {parsed.ok ? (existing ? listingName(existing) : name) : "your pick"} at{" "}
               <b className="font-semibold text-accent">#{targetRank}</b> {boardName}
+              {draft !== null && draft !== "" && Number(draft) !== target && (
+                <>
+                  {" "}
+                  · rounds to <b className="font-semibold text-text">{dollars(target)}</b>
+                </>
+              )}
               {existing && (
                 <>
                   {" "}
