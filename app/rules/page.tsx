@@ -5,7 +5,7 @@ import { MAX_CHARGE, MIN_NEW, TOP_PREMIUM } from "@/lib/rank";
 
 export const metadata: Metadata = { title: "Rules · claimfame.lol" };
 
-const Em = ({ children }: { children: React.ReactNode }) => <span className="text-accent">{children}</span>;
+const Em = ({ children }: { children: React.ReactNode }) => <span className="text-accent-fg">{children}</span>;
 
 export default function RulesPage() {
   return (

@@ -69,7 +69,7 @@ export function ConfirmClaim({
       }}
       // Clicking the dimmed backdrop (the dialog element itself) closes it.
       onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
-      className="m-auto w-[min(440px,calc(100%-32px))] rounded-2xl border border-[#373d2e] bg-surface p-0 text-text shadow-[0_24px_120px_#000a] backdrop:bg-[#080c06]/75 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(440px,calc(100%-32px))] rounded-2xl border border-card-line bg-surface p-0 text-text shadow-[0_24px_120px_#000a] backdrop:bg-backdrop/75 backdrop:backdrop-blur-sm"
     >
       {claim && (
         <div className="p-5 sm:p-6">
@@ -111,7 +111,7 @@ export function ConfirmClaim({
           <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-line bg-bg p-4">
             <div>
               <p className="text-[10px] font-semibold tracking-[0.14em] text-muted">RANK</p>
-              <p className="num mt-1 font-display text-3xl font-semibold tracking-tight text-accent">#{claim.rank}</p>
+              <p className="num mt-1 font-display text-3xl font-semibold tracking-tight text-accent-fg">#{claim.rank}</p>
               <p className="mt-0.5 text-xs text-muted">{claim.boardLabel}</p>
               {claim.overallRank !== null && (
                 <p className="num mt-0.5 text-xs text-muted">#{claim.overallRank} overall</p>
@@ -140,11 +140,11 @@ export function ConfirmClaim({
             />
             <span>
               I have read and agree to the{" "}
-              <Link href="/terms" target="_blank" className="text-accent hover:underline">
+              <Link href="/terms" target="_blank" className="text-accent-fg hover:underline">
                 Terms of Service
               </Link>{" "}
               and{" "}
-              <Link href="/refunds" target="_blank" className="text-accent hover:underline">
+              <Link href="/refunds" target="_blank" className="text-accent-fg hover:underline">
                 Refund Policy
               </Link>{" "}
               of claimfame.lol
@@ -163,7 +163,7 @@ export function ConfirmClaim({
           {error && (
             <p
               role="alert"
-              className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#5c3328] bg-[#2a1813] px-4 py-3 text-sm text-[#ff9f88]"
+              className="mt-4 flex items-start gap-2.5 rounded-xl border border-danger-line bg-danger-bg px-4 py-3 text-sm text-danger"
             >
               <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {error}
             </p>
@@ -181,7 +181,7 @@ export function ConfirmClaim({
               type="button"
               disabled={!agreed || busy}
               onClick={confirm}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold whitespace-nowrap text-accent-ink transition hover:bg-[#e0ff91] disabled:cursor-not-allowed disabled:opacity-40 sm:h-11"
+              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold whitespace-nowrap text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40 sm:h-11"
             >
               {busy ? (
                 <>

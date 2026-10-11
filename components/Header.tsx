@@ -5,6 +5,7 @@ import { LuArrowRight } from "react-icons/lu";
 import { getListings, getRecentEvents } from "@/lib/data";
 import { LiveStats } from "./LiveStats";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 import { Ticker } from "./Ticker";
 
 // The logo row is static; the live strip (stats + ticker) streams in with fresh data.
@@ -14,16 +15,17 @@ export function Header() {
       <header className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between px-4 sm:h-24 sm:px-6">
         <Logo />
         <nav className="flex items-center gap-5 text-sm text-muted">
-          <Link href="/faq" className="transition hover:text-accent">
+          <Link href="/faq" className="transition hover:text-accent-fg">
             FAQ
           </Link>
-          <Link href="/rules" className="flex items-center gap-1.5 transition hover:text-accent">
+          <Link href="/rules" className="flex items-center gap-1.5 transition hover:text-accent-fg">
             Rules <LuArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
+          <ThemeToggle />
         </nav>
       </header>
 
-      <div className="border-y border-line bg-[#161912]">
+      <div className="border-y border-line bg-strip">
         <div className="mx-auto flex max-w-6xl flex-col gap-1.5 py-2.5 sm:h-11 sm:flex-row sm:items-center sm:gap-0 sm:px-6 sm:py-0">
           <Suspense fallback={<LiveStats spentTodayCents={null} />}>
             <LiveStrip />

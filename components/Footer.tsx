@@ -22,7 +22,7 @@ export function Footer({ revenueCents, creators }: { revenueCents?: number; crea
             <span className="num font-display text-2xl font-medium tracking-tight">{fromCents(revenueCents)}</span>
             <span className="text-xs text-muted">paid all-time</span>
           </p>
-          <LuAsterisk className="h-5 w-5 self-center text-accent/60" aria-hidden />
+          <LuAsterisk className="h-5 w-5 self-center text-accent-fg/60" aria-hidden />
           <p className="flex items-baseline gap-2.5">
             <span className="num font-display text-2xl font-medium tracking-tight">
               {creators.toLocaleString("en-US")}
@@ -38,7 +38,7 @@ export function Footer({ revenueCents, creators }: { revenueCents?: number; crea
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted sm:ml-auto">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="transition hover:text-accent">
+            <Link key={l.href} href={l.href} className="transition hover:text-accent-fg">
               {l.label}
             </Link>
           ))}

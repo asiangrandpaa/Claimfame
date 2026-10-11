@@ -77,7 +77,7 @@ export function ShareCard({ cardUrl, name, rank, nicheRank, niche, siteUrl }: Pr
           type="button"
           onClick={share}
           disabled={!file}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-accent-ink transition hover:bg-[#e0ff91] disabled:opacity-60"
+          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
         >
           <LuShare className="h-4.5 w-4.5" aria-hidden /> Share to story
         </button>
@@ -85,7 +85,7 @@ export function ShareCard({ cardUrl, name, rank, nicheRank, niche, siteUrl }: Pr
           type="button"
           onClick={download}
           disabled={!file}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[#3b462b] bg-surface-2 font-medium transition hover:border-accent disabled:opacity-60"
+          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-field-line bg-surface-2 font-medium transition hover:border-accent disabled:opacity-60"
         >
           <LuDownload className="h-4.5 w-4.5" aria-hidden /> Download
         </button>

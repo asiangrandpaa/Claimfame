@@ -20,7 +20,7 @@ export function Logo({ small }: { small?: boolean }) {
     >
       <LogoMark className={small ? "h-6 w-6" : "h-8 w-8 sm:h-[34px] sm:w-[34px]"} />
       <span>
-        claimfame<span className="text-accent">.lol</span>
+        claimfame<span className="text-accent-fg">.lol</span>
       </span>
     </Link>
   );

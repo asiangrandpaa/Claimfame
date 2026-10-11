@@ -55,7 +55,7 @@ export function StepButton({
           onStep(dir, 1);
         }
       }}
-      className={`grid shrink-0 select-none place-items-center rounded-full bg-accent/15 text-accent transition hover:bg-accent/25 active:scale-90 disabled:opacity-30 ${className ?? ""}`}
+      className={`grid shrink-0 select-none place-items-center rounded-full bg-accent/15 text-accent-fg transition hover:bg-accent/25 active:scale-90 disabled:opacity-30 ${className ?? ""}`}
       style={{ touchAction: "manipulation" }}
     >
       <svg

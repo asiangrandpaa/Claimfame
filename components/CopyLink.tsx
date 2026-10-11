@@ -16,7 +16,7 @@ export function CopyLink({ className }: { className?: string }) {
   };
   return (
     <button type="button" onClick={copy} className={className}>
-      {copied ? <LuCheck className="h-4 w-4 text-accent" aria-hidden /> : <LuLink2 className="h-4 w-4" aria-hidden />}
+      {copied ? <LuCheck className="h-4 w-4 text-accent-fg" aria-hidden /> : <LuLink2 className="h-4 w-4" aria-hidden />}
       {copied ? "Copied" : "Copy link"}
     </button>
   );

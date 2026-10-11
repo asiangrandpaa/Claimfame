@@ -10,8 +10,83 @@
   --muted: #93988b;
   --faint: #606956;
   --accent: #d3fb65;
+  /* Lime is only readable as text on dark; light mode swaps text to olive (fills stay lime). */
+  --accent-fg: #d3fb65;
   --accent-ink: #1c2510;
   --live: #d3fb65;
+  /* Board and form shades. */
+  --strip: #161912;
+  --card-line: #373d2e;
+  --field-line: #363d2d;
+  --chip-line: #3a4b2c;
+  --soft: #26301b;
+  --soft-2: #343f29;
+  --soft-hover: #1f2a18;
+  --soft-line: #3d4a2c;
+  --soft-line-hover: #64794b;
+  --badge-ring: #26361a;
+  --deep: #171c12;
+  --row-hover: #1a2114;
+  --row-line: #242e1c;
+  --lead-line: #596e34;
+  --lead-from: #253419;
+  --lead-to: #1c2615;
+  --lead-avatar: #1e2e14;
+  --sage-1: #dfeace;
+  --sage-2: #d0ddc3;
+  --sage-3: #b9cb9d;
+  --sage-4: #8f9e7f;
+  --sage-5: #7c8d6b;
+  --accent-hover: #e0ff91;
+  --danger: #ff9f88;
+  --danger-line: #5c3328;
+  --danger-bg: #2a1813;
+  --danger-field: #c2654f;
+  --backdrop: #080c06;
+}
+
+/* Light theme: chosen with the header toggle (data-theme on <html>, saved in localStorage). */
+:root[data-theme="light"] {
+  --bg: #f7f8f2;
+  --surface: #ffffff;
+  --surface-2: #eef1e6;
+  --top: #f4f8e9;
+  --line: #e1e4d8;
+  --text: #15180f;
+  --muted: #5f6655;
+  --faint: #9aa18f;
+  --accent: #d3fb65;
+  --accent-fg: #4f7200;
+  --accent-ink: #1c2510;
+  --live: #7cc000;
+  --strip: #eff2e7;
+  --card-line: #dde2d0;
+  --field-line: #d5dac8;
+  --chip-line: #cbd8a9;
+  --soft: #edf4d8;
+  --soft-2: #e3ebcb;
+  --soft-hover: #f1f6e2;
+  --soft-line: #cad7a5;
+  --soft-line-hover: #a8bd6b;
+  --badge-ring: #ffffff;
+  --deep: #eef1e6;
+  --row-hover: #f3f6ea;
+  --row-line: #e6e9dc;
+  --lead-line: #b5d15a;
+  --lead-from: #effad0;
+  --lead-to: #ffffff;
+  --lead-avatar: #effad0;
+  --sage-1: #1d2414;
+  --sage-2: #3a4630;
+  --sage-3: #4a5a35;
+  --sage-4: #697460;
+  --sage-5: #8b947f;
+  --accent-hover: #c4ec4c;
+  --danger: #b23a1d;
+  --danger-line: #f0c2b5;
+  --danger-bg: #fdf0ec;
+  --danger-field: #d65a3c;
+  --backdrop: #2b2f24;
 }
 
 @theme inline {
@@ -24,7 +99,36 @@
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
   --color-accent-ink: var(--accent-ink);
+  --color-strip: var(--strip);
+  --color-card-line: var(--card-line);
+  --color-field-line: var(--field-line);
+  --color-chip-line: var(--chip-line);
+  --color-soft: var(--soft);
+  --color-soft-2: var(--soft-2);
+  --color-soft-hover: var(--soft-hover);
+  --color-soft-line: var(--soft-line);
+  --color-soft-line-hover: var(--soft-line-hover);
+  --color-badge-ring: var(--badge-ring);
+  --color-deep: var(--deep);
+  --color-row-hover: var(--row-hover);
+  --color-row-line: var(--row-line);
+  --color-lead-line: var(--lead-line);
+  --color-lead-from: var(--lead-from);
+  --color-lead-to: var(--lead-to);
+  --color-lead-avatar: var(--lead-avatar);
+  --color-sage-1: var(--sage-1);
+  --color-sage-2: var(--sage-2);
+  --color-sage-3: var(--sage-3);
+  --color-sage-4: var(--sage-4);
+  --color-sage-5: var(--sage-5);
+  --color-accent-hover: var(--accent-hover);
+  --color-danger: var(--danger);
+  --color-danger-line: var(--danger-line);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-field: var(--danger-field);
+  --color-backdrop: var(--backdrop);
   --color-live: var(--live);
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-space), var(--font-inter), system-ui, sans-serif;
@@ -32,6 +136,11 @@
 
 html {
   color-scheme: dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}
+html {
   -webkit-text-size-adjust: 100%;
 }
 
@@ -45,11 +154,11 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: var(--bg);
+  color: var(--accent-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-fg);
   outline-offset: 3px;
 }
 

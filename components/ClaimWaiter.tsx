@@ -48,7 +48,7 @@ export function ClaimWaiter({ claimId }: { claimId: string }) {
       <div className="my-auto">
         <h1 className="font-display text-3xl font-semibold tracking-tight">The payment didn&apos;t go through.</h1>
         <p className="mt-2 text-sm text-muted">Nothing was charged. You can try again from the board.</p>
-        <Link href="/" className="mt-6 inline-block text-sm text-accent hover:underline">
+        <Link href="/" className="mt-6 inline-block text-sm text-accent-fg hover:underline">
           Back to the board
         </Link>
       </div>
@@ -57,7 +57,7 @@ export function ClaimWaiter({ claimId }: { claimId: string }) {
 
   return (
     <div className="my-auto flex flex-col items-center">
-      <LuLoaderCircle className="h-8 w-8 animate-spin text-accent" aria-hidden />
+      <LuLoaderCircle className="h-8 w-8 animate-spin text-accent-fg" aria-hidden />
       <h1 className="mt-5 font-display text-3xl font-semibold tracking-tight">
         {state === "slow" ? "Still confirming your payment…" : "Confirming your payment…"}
       </h1>

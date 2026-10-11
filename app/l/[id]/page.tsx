@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { TOP_PREMIUM } from "@/lib/rank";
 import { LuArrowLeft, LuArrowRight, LuArrowUpRight, LuCrown, LuImage, LuMousePointerClick } from "react-icons/lu";
 import { Avatar } from "@/components/Avatar";
 import { CopyLink } from "@/components/CopyLink";
@@ -49,7 +50,7 @@ async function Details({ params }: Pick<PageProps<"/l/[id]">, "params">) {
       <div className="py-24 text-center">
         <h1 className="font-display text-3xl font-semibold tracking-tight">This listing isn&apos;t on the board.</h1>
         <p className="mt-2 text-sm text-muted">It may have been removed, or the link is wrong.</p>
-        <Link href="/" className="mt-6 inline-block text-sm text-accent hover:underline">
+        <Link href="/" className="mt-6 inline-block text-sm text-accent-fg hover:underline">
           Back to the board
         </Link>
       </div>
@@ -70,11 +71,11 @@ function DetailsView({ details }: { details: ListingDetails }) {
     <>
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-xs text-muted">
-        <Link href="/" className="flex items-center gap-1 transition hover:text-accent">
+        <Link href="/" className="flex items-center gap-1 transition hover:text-accent-fg">
           <LuArrowLeft className="h-3.5 w-3.5" aria-hidden /> The board
         </Link>
         <span className="text-faint">/</span>
-        <Link href={nicheHref} className="transition hover:text-accent">
+        <Link href={nicheHref} className="transition hover:text-accent-fg">
           {listing.niche}
         </Link>
       </nav>
@@ -83,8 +84,8 @@ function DetailsView({ details }: { details: ListingDetails }) {
       <section
         className={`relative mt-4 rounded-2xl border p-5 sm:p-7 ${
           first
-            ? "border-[#596e34] bg-gradient-to-br from-[#253419] to-[#1a1d17] shadow-[inset_3px_0_0_var(--accent)]"
-            : "border-[#373d2e] bg-surface"
+            ? "border-lead-line bg-gradient-to-br from-lead-from to-surface shadow-[inset_3px_0_0_var(--accent)]"
+            : "border-card-line bg-surface"
         }`}
       >
         <span
@@ -99,7 +100,7 @@ function DetailsView({ details }: { details: ListingDetails }) {
           </span>
           <div className="min-w-0 flex-1">
             {first && (
-              <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-accent">
+              <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-accent-fg">
                 <LuCrown className="h-3.5 w-3.5" aria-hidden /> #1 IN {listing.niche.toUpperCase()}
               </p>
             )}
@@ -118,7 +119,7 @@ function DetailsView({ details }: { details: ListingDetails }) {
             </p>
           </div>
           <div className="hidden shrink-0 text-right sm:block">
-            <p className="num font-display text-3xl font-semibold tracking-tight text-accent">
+            <p className="num font-display text-3xl font-semibold tracking-tight text-accent-fg">
               {fromCents(listing.total_cents)}
             </p>
             <p className="text-xs text-muted">paid all-time</p>
@@ -150,7 +151,7 @@ function DetailsView({ details }: { details: ListingDetails }) {
             href={`/go/${listing.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition hover:bg-[#e0ff91]"
+            className="flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover"
           >
             Visit {business ? "site" : "profile"} <LuArrowUpRight className="h-4 w-4" aria-hidden />
           </a>
@@ -195,21 +196,21 @@ function DetailsView({ details }: { details: ListingDetails }) {
       </section>
 
       {/* Take the spot */}
-      <section className="mt-4 flex flex-col gap-4 rounded-2xl border border-[#373d2e] bg-[#161912] p-5 sm:flex-row sm:items-center">
+      <section className="mt-4 flex flex-col gap-4 rounded-2xl border border-card-line bg-strip p-5 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <p className="font-display text-xl font-semibold tracking-tight">
             Want #{niche.rank} in {listing.niche}?
           </p>
           <p className="mt-1 text-sm text-muted">
             Put your own profile or site here for{" "}
-            <b className="num font-semibold text-accent">{dollars(priceToTake)}</b>.
-            {niche.rank === 1 ? " Taking #1 needs $5 more than the current leader." : ""}
+            <b className="num font-semibold text-accent-fg">{dollars(priceToTake)}</b>.
+            {niche.rank === 1 ? ` Taking #1 needs $${TOP_PREMIUM} more than the current leader.` : ""}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Link
             href={`${nicheHref}&take=${niche.rank}`}
-            className="flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition hover:bg-[#e0ff91]"
+            className="flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover"
           >
             Take this spot <LuArrowRight className="h-4 w-4" aria-hidden />
           </Link>
@@ -246,7 +247,7 @@ function DetailsView({ details }: { details: ListingDetails }) {
             <dd className="mt-1 text-muted">
               {dollars(priceToTake)} in total puts a new listing at #{niche.rank} in {listing.niche}. Ranks only move
               when someone pays; there&apos;s no algorithm. See the{" "}
-              <Link href="/rules" className="text-accent hover:underline">
+              <Link href="/rules" className="text-accent-fg hover:underline">
                 rules
               </Link>
               .
@@ -260,7 +261,7 @@ function DetailsView({ details }: { details: ListingDetails }) {
         <section className="mt-10">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-semibold tracking-tight">More in {listing.niche}</h2>
-            <Link href={nicheHref} className="flex items-center text-sm text-accent">
+            <Link href={nicheHref} className="flex items-center text-sm text-accent-fg">
               See all <LuArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden />
             </Link>
           </div>
@@ -271,7 +272,7 @@ function DetailsView({ details }: { details: ListingDetails }) {
                   <span className="num w-7 font-display text-sm text-faint">{String(r.rank).padStart(2, "0")}</span>
                   <Avatar src={r.avatar_url} handle={r.handle} size={34} square={r.platform === "website"} />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{listingName(r)}</span>
-                  <span className="num font-display text-sm font-medium text-accent">{dollars(r.total)}</span>
+                  <span className="num font-display text-sm font-medium text-accent-fg">{dollars(r.total)}</span>
                 </Link>
               </li>
             ))}
@@ -286,7 +287,7 @@ function Fact({ label, value, accent }: { label: string; value: React.ReactNode;
   return (
     <div className="rounded-xl border border-line bg-bg px-3 py-2">
       <dt className="text-[10px] font-semibold tracking-[0.12em] text-muted">{label.toUpperCase()}</dt>
-      <dd className={`num mt-0.5 font-display font-semibold ${accent ? "text-accent" : "text-text"}`}>{value}</dd>
+      <dd className={`num mt-0.5 font-display font-semibold ${accent ? "text-accent-fg" : "text-text"}`}>{value}</dd>
     </div>
   );
 }
@@ -310,17 +311,17 @@ function RankTile({
     <Link
       href={href}
       className={`group min-w-0 rounded-2xl border p-3 transition sm:p-4 ${
-        highlight ? "border-[#596e34] bg-[#1b2415]" : "border-line bg-surface hover:border-[#455735]"
+        highlight ? "border-lead-line bg-top" : "border-line bg-surface hover:border-soft-line"
       }`}
     >
       <p className="truncate text-[10px] font-semibold tracking-[0.14em] text-muted">{label.toUpperCase()}</p>
       <p
-        className={`num mt-1 font-display text-2xl font-semibold tracking-tight sm:text-3xl ${highlight ? "text-accent" : ""}`}
+        className={`num mt-1 font-display text-2xl font-semibold tracking-tight sm:text-3xl ${highlight ? "text-accent-fg" : ""}`}
       >
         #{rank}
       </p>
       <p className="mt-0.5 text-[11px] leading-snug text-muted sm:text-xs">{hint}</p>
-      <p className="mt-3 hidden items-center text-xs text-accent sm:flex">
+      <p className="mt-3 hidden items-center text-xs text-accent-fg sm:flex">
         {cta} <LuArrowRight className="ml-1 h-3 w-3 transition group-hover:translate-x-0.5" aria-hidden />
       </p>
     </Link>

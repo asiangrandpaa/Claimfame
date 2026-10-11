@@ -23,11 +23,11 @@ export function DocPage({
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <article className="mx-auto max-w-2xl pt-12 pb-4 text-[15px] leading-relaxed text-muted sm:text-base">
           <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-muted">
-            <LuAsterisk className="h-4 w-4 text-accent" aria-hidden /> {eyebrow}
+            <LuAsterisk className="h-4 w-4 text-accent-fg" aria-hidden /> {eyebrow}
           </p>
           <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.05em] text-text sm:text-6xl">
             {title}
-            <span className="text-accent">.</span>
+            <span className="text-accent-fg">.</span>
           </h1>
           {updated && <p className="mt-3 text-xs text-faint">Last updated {updated}</p>}
           {intro && <div className="mt-6 text-lg">{intro}</div>}
@@ -53,17 +53,17 @@ export function P({ children }: { children: React.ReactNode }) {
 }
 
 export function List({ children }: { children: React.ReactNode }) {
-  return <ul className="mt-4 list-disc space-y-3 pl-5 marker:text-accent/60">{children}</ul>;
+  return <ul className="mt-4 list-disc space-y-3 pl-5 marker:text-accent-fg/60">{children}</ul>;
 }
 
 export function A({ href, children }: { href: string; children: React.ReactNode }) {
   const external = href.startsWith("http") || href.startsWith("mailto:");
   return external ? (
-    <a href={href} className="text-accent hover:underline">
+    <a href={href} className="text-accent-fg hover:underline">
       {children}
     </a>
   ) : (
-    <Link href={href} className="text-accent hover:underline">
+    <Link href={href} className="text-accent-fg hover:underline">
       {children}
     </Link>
   );

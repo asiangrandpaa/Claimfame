@@ -150,11 +150,11 @@ export default function FaqPage() {
       intro={
         <p>
           Everything people ask before they claim a spot. If anything here disagrees with the{" "}
-          <Link href="/rules" className="text-accent hover:underline">
+          <Link href="/rules" className="text-accent-fg hover:underline">
             Rules
           </Link>{" "}
           or{" "}
-          <Link href="/terms" className="text-accent hover:underline">
+          <Link href="/terms" className="text-accent-fg hover:underline">
             Terms
           </Link>
           , those win.
@@ -169,7 +169,7 @@ export default function FaqPage() {
         {FAQS.map((f, i) => (
           <li key={f.q} id={`q${i + 1}`} className="scroll-mt-24 border-b border-line py-7">
             <h2 className="flex gap-3 font-display text-xl font-medium tracking-tight text-text">
-              <span className="num mt-[3px] shrink-0 text-sm text-accent/70">{String(i + 1).padStart(2, "0")}</span>
+              <span className="num mt-[3px] shrink-0 text-sm text-accent-fg/70">{String(i + 1).padStart(2, "0")}</span>
               {f.q}
             </h2>
             <p className="mt-3 pl-8">{f.a}</p>
@@ -177,7 +177,7 @@ export default function FaqPage() {
               {f.links.map((l, j) => (
                 <span key={l.href + l.label} className="flex gap-2">
                   {j > 0 && <span className="text-faint">·</span>}
-                  <Link href={l.href} className="text-accent hover:underline">
+                  <Link href={l.href} className="text-accent-fg hover:underline">
                     {l.label}
                   </Link>
                 </span>

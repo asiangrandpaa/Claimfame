@@ -7,7 +7,7 @@ import { displayHandle, parseProfile, PLATFORM_LABEL } from "@/lib/platforms";
 // Requests go out as a pre-filled email to the support address, so nothing is stored on the site.
 
 const field =
-  "w-full rounded-xl border border-[#363d2d] bg-bg px-4 text-base text-text outline-none placeholder:text-faint focus:border-accent/60";
+  "w-full rounded-xl border border-field-line bg-bg px-4 text-base text-text outline-none placeholder:text-faint focus:border-accent/60";
 
 export function RemoveForm({ email }: { email: string }) {
   const [link, setLink] = useState("");
@@ -39,11 +39,11 @@ export function RemoveForm({ email }: { email: string }) {
     return (
       <div className="rounded-2xl border border-line bg-surface p-5 text-sm">
         <p className="flex items-center gap-2 font-medium text-text">
-          <LuMail className="h-4 w-4 text-accent" aria-hidden /> Your email app should have opened with the request.
+          <LuMail className="h-4 w-4 text-accent-fg" aria-hidden /> Your email app should have opened with the request.
         </p>
         <p className="mt-2 text-muted">
           Just press send. If nothing opened, email{" "}
-          <a href={`mailto:${email}`} className="text-accent hover:underline">
+          <a href={`mailto:${email}`} className="text-accent-fg hover:underline">
             {email}
           </a>{" "}
           with the profile or website link.
@@ -93,14 +93,14 @@ export function RemoveForm({ email }: { email: string }) {
       {error && (
         <p
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-[#5c3328] bg-[#2a1813] px-4 py-3 text-sm text-[#ff9f88]"
+          className="flex items-start gap-2.5 rounded-xl border border-danger-line bg-danger-bg px-4 py-3 text-sm text-danger"
         >
           <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {error}
         </p>
       )}
       <button
         type="submit"
-        className="h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink transition hover:bg-[#e0ff91]"
+        className="h-12 w-full rounded-xl bg-accent font-semibold text-accent-ink transition hover:bg-accent-hover"
       >
         Send removal request
       </button>

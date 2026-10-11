@@ -152,7 +152,7 @@ export function Board({ listings }: { listings: Listing[] }) {
   const existingOnBoard = existing ? board.find((r) => r.id === existing.id) : undefined;
   const self = selfOn(board, existing);
 
-  // A payment counts toward the overall and niche boards, all-time and today. The $5
+  // A payment counts toward the overall and niche boards, all-time and today. The TOP_PREMIUM
   // rule for taking #1 must hold on all of them, not just the one being viewed.
   const active: BoardCheck = { sorted: entries, self };
   const boards: BoardCheck[] = [active, ...paymentBoards(listings, existing, claimNiche || null)];
@@ -323,7 +323,7 @@ export function Board({ listings }: { listings: Listing[] }) {
       <section className="grid items-center gap-7 pt-6 pb-9 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-14 lg:pt-7 lg:pb-7">
         <div>
           <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] text-muted">
-            <LuAsterisk className="h-4 w-4 text-accent" aria-hidden /> THE TOP IS FOR SALE.
+            <LuAsterisk className="h-4 w-4 text-accent-fg" aria-hidden /> THE TOP IS FOR SALE.
           </p>
 
           <h1 className="mt-8 font-display text-[clamp(44px,8vw,72px)] leading-[1] font-semibold tracking-[-0.055em]">
@@ -334,7 +334,7 @@ export function Board({ listings }: { listings: Listing[] }) {
             </span>
             {scope !== "all" && (
               <span className="mt-2 flex items-center gap-2 text-[0.38em] tracking-[-0.03em] text-text/90">
-                in <NicheIcon niche={scope} className="h-[0.9em] w-[0.9em] text-accent" /> {scope}
+                in <NicheIcon niche={scope} className="h-[0.9em] w-[0.9em] text-accent-fg" /> {scope}
               </span>
             )}
           </h1>
@@ -353,7 +353,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                 amountRef.current?.focus({ preventScroll: true });
               }}
               title="Type an amount"
-              className="num cursor-text font-display text-[clamp(44px,8vw,72px)] leading-none font-semibold tracking-[-0.055em] text-accent"
+              className="num cursor-text font-display text-[clamp(44px,8vw,72px)] leading-none font-semibold tracking-[-0.055em] text-accent-fg"
             >
               {dollars(target)}
             </button>
@@ -364,16 +364,16 @@ export function Board({ listings }: { listings: Listing[] }) {
             {self ? (
               <>
                 Already on the board at {dollars(self.total)}. Checkout only charges the{" "}
-                <b className="font-semibold text-accent">{dollars(charge)}</b> difference.
+                <b className="font-semibold text-accent-fg">{dollars(charge)}</b> difference.
               </>
             ) : existing ? (
               <>
-                Already listed. Checkout charges <b className="font-semibold text-accent">{dollars(charge)}</b> to put
+                Already listed. Checkout charges <b className="font-semibold text-accent-fg">{dollars(charge)}</b> to put
                 it at #{targetRank} {boardName}.
               </>
             ) : (
               <>
-                You&apos;d hold <b className="font-semibold text-accent">#{targetRank}</b> {boardName}. Adjust your
+                You&apos;d hold <b className="font-semibold text-accent-fg">#{targetRank}</b> {boardName}. Adjust your
                 amount to find your spot.
               </>
             )}
@@ -413,12 +413,12 @@ export function Board({ listings }: { listings: Listing[] }) {
                 </>
               )}
             </span>
-            <LuArrowDown className="h-4 w-4 text-muted transition group-hover:translate-y-0.5 group-hover:text-accent" />
+            <LuArrowDown className="h-4 w-4 text-muted transition group-hover:translate-y-0.5 group-hover:text-accent-fg" />
           </a>
         </div>
 
         {/* Claim card */}
-        <div ref={claimCardRef} className="relative scroll-mt-24 rounded-[22px] border border-[#373d2e] bg-surface p-5">
+        <div ref={claimCardRef} className="relative scroll-mt-24 rounded-[22px] border border-card-line bg-surface p-5">
           <span
             className="absolute -top-px left-6 h-0.5 w-1/2 bg-gradient-to-r from-accent/70 to-transparent"
             aria-hidden
@@ -428,7 +428,7 @@ export function Board({ listings }: { listings: Listing[] }) {
               <p className="text-[11px] font-semibold tracking-[0.16em] text-muted">YOUR SPOT IS WAITING</p>
               <h2 className="mt-1 font-display text-[22px] font-medium tracking-[-0.04em]">Make a little noise.</h2>
             </div>
-            <span className="grid h-10 w-10 shrink-0 rotate-6 place-items-center rounded-xl border border-[#3d4a2c] bg-[#26301b] text-accent">
+            <span className="grid h-10 w-10 shrink-0 rotate-6 place-items-center rounded-xl border border-soft-line bg-soft text-accent-fg">
               <LuSparkles className="h-5 w-5" aria-hidden />
             </span>
           </div>
@@ -441,8 +441,8 @@ export function Board({ listings }: { listings: Listing[] }) {
               flash
                 ? "border-accent shadow-[0_0_0_4px] shadow-accent/35"
                 : error?.field === "link"
-                  ? "border-[#c2654f]"
-                  : "border-[#363d2d]"
+                  ? "border-danger-field"
+                  : "border-field-line"
             }`}
           >
             {parsed.ok ? (
@@ -519,7 +519,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                       setAmount(null);
                       setError(null);
                     }}
-                    className="flex h-8 items-center gap-1.5 rounded-lg border border-[#3b462b] bg-surface-2 px-2.5 text-xs text-text transition hover:border-accent"
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-field-line bg-surface-2 px-2.5 text-xs text-text transition hover:border-accent"
                   >
                     <PlatformIcon platform={p} className="h-3.5 w-3.5" />
                     {PLATFORM_LABEL[p]}
@@ -541,7 +541,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                 disabled={!!existing}
                 aria-label={kind === "business" ? "Category" : "Niche"}
                 className={`h-12 w-full appearance-none rounded-xl border bg-bg pr-10 pl-4 text-sm outline-none focus:border-accent/60 disabled:opacity-60 ${
-                  error?.field === "niche" ? "border-[#c2654f]" : "border-[#363d2d]"
+                  error?.field === "niche" ? "border-danger-field" : "border-field-line"
                 } ${claimNiche ? "text-text" : "text-faint"}`}
               >
                 <option value="" disabled>
@@ -582,14 +582,14 @@ export function Board({ listings }: { listings: Listing[] }) {
           </div>
           <div
             className={`mt-2 flex h-14 items-center justify-between rounded-xl border bg-bg px-2 transition-shadow focus-within:border-accent/60 focus-within:shadow-[0_0_0_3px] focus-within:shadow-accent/10 ${
-              error?.field === "amount" ? "border-[#c2654f]" : "border-[#363d2d]"
+              error?.field === "amount" ? "border-danger-field" : "border-field-line"
             }`}
           >
             <StepButton
               dir={-1}
               onStep={step}
               disabled={target <= minTotal(self)}
-              className="h-9.5 w-9.5 rounded-lg! border border-[#3d4a2c] bg-[#26301b]!"
+              className="h-9.5 w-9.5 rounded-lg! border border-soft-line bg-soft!"
             />
             <label className="num flex min-w-0 flex-1 items-center justify-center font-display text-[28px] font-semibold tracking-[-0.05em]">
               <span className="text-muted">$</span>
@@ -622,7 +622,7 @@ export function Board({ listings }: { listings: Listing[] }) {
             <StepButton
               dir={1}
               onStep={step}
-              className="h-9.5 w-9.5 rounded-lg! border border-[#3d4a2c] bg-[#26301b]!"
+              className="h-9.5 w-9.5 rounded-lg! border border-soft-line bg-soft!"
             />
           </div>
 
@@ -630,7 +630,7 @@ export function Board({ listings }: { listings: Listing[] }) {
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
             <span>
               This puts {parsed.ok ? (existing ? listingName(existing) : name) : "your pick"} at{" "}
-              <b className="font-semibold text-accent">#{targetRank}</b> {boardName}
+              <b className="font-semibold text-accent-fg">#{targetRank}</b> {boardName}
               {draft !== null && draft !== "" && Number(draft) !== target && (
                 <>
                   {" "}
@@ -650,7 +650,7 @@ export function Board({ listings }: { listings: Listing[] }) {
           {(error || (!parsed.ok && !parsed.needsPlatform && input.trim())) && (
             <p
               role="alert"
-              className="mt-3 flex items-start gap-2.5 rounded-xl border border-[#5c3328] bg-[#2a1813] px-4 py-3 text-sm text-[#ff9f88]"
+              className="mt-3 flex items-start gap-2.5 rounded-xl border border-danger-line bg-danger-bg px-4 py-3 text-sm text-danger"
             >
               <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               {error?.message ?? (!parsed.ok && !parsed.needsPlatform ? parsed.error : "")}
@@ -660,7 +660,7 @@ export function Board({ listings }: { listings: Listing[] }) {
           <button
             type="button"
             onClick={onClaim}
-            className={`mt-3.5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-accent-ink transition hover:-translate-y-px hover:bg-[#e0ff91] active:translate-y-0 ${
+            className={`mt-3.5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-accent-ink transition hover:-translate-y-px hover:bg-accent-hover active:translate-y-0 ${
               ready ? "" : "opacity-95"
             }`}
           >
@@ -675,7 +675,7 @@ export function Board({ listings }: { listings: Listing[] }) {
           <div>
             <h2 id="board-title" className="font-display text-[28px] font-medium tracking-[-0.04em]">
               {scope === "all" ? "The board" : scope}
-              <span className="text-accent">.</span>
+              <span className="text-accent-fg">.</span>
             </h2>
             <p className="mt-1 text-xs text-muted">
               {tab === "today" ? (
@@ -704,7 +704,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                   aria-pressed={type === t}
                   className={`flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition ${
                     type === t
-                      ? "border-[#455735] bg-[#303b24] font-medium text-text"
+                      ? "border-soft-line bg-soft font-medium text-text"
                       : "border-line text-muted hover:text-text"
                   }`}
                 >
@@ -712,7 +712,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                 </button>
               ))}
             </div>
-            <div className="flex gap-1 rounded-xl border border-line bg-[#171c12] p-1">
+            <div className="flex gap-1 rounded-xl border border-line bg-deep p-1">
               {(["all", "today"] as const).map((t) => (
                 <button
                   key={t}
@@ -721,13 +721,13 @@ export function Board({ listings }: { listings: Listing[] }) {
                   aria-pressed={tab === t}
                   className={`flex h-9 items-center gap-2 rounded-lg border px-4 text-sm transition ${
                     tab === t
-                      ? "border-[#455735] bg-[#303b24] font-medium text-text"
+                      ? "border-soft-line bg-soft font-medium text-text"
                       : "border-transparent text-muted hover:text-text"
                   }`}
                 >
                   {t === "all" ? (
                     <>
-                      <LuCrown className="h-3.5 w-3.5 text-accent" aria-hidden /> All-time
+                      <LuCrown className="h-3.5 w-3.5 text-accent-fg" aria-hidden /> All-time
                     </>
                   ) : (
                     <>
@@ -759,7 +759,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                 className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] whitespace-nowrap transition ${
                   scope === n
                     ? "border-accent bg-accent font-semibold text-accent-ink"
-                    : "border-line text-muted hover:border-[#64794b] hover:text-text"
+                    : "border-line text-muted hover:border-soft-line-hover hover:text-text"
                 }`}
               >
                 <NicheIcon niche={n} className="h-3.5 w-3.5" />
@@ -772,8 +772,8 @@ export function Board({ listings }: { listings: Listing[] }) {
         <div className="mt-5 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
           <div className="min-w-0">
             {shown.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#364829] bg-[#172010] px-6 py-14 text-center">
-                <LuCrown className="mx-auto h-7 w-7 text-accent" aria-hidden />
+              <div className="rounded-2xl border border-dashed border-soft-line bg-deep px-6 py-14 text-center">
+                <LuCrown className="mx-auto h-7 w-7 text-accent-fg" aria-hidden />
                 <p className="mt-3 font-display text-xl font-medium">
                   {tab === "today" ? "Today's crown is up for grabs." : `No one in ${shortNiche(scope)} yet.`}
                 </p>
@@ -790,7 +790,7 @@ export function Board({ listings }: { listings: Listing[] }) {
               <button
                 type="button"
                 onClick={() => setVisible((v) => v + PAGE_SIZE)}
-                className="mx-auto mt-6 flex h-11 items-center gap-2 rounded-xl border border-[#455930] bg-[#25331b] px-5 text-sm text-[#b9cb9d]"
+                className="mx-auto mt-6 flex h-11 items-center gap-2 rounded-xl border border-soft-line bg-soft px-5 text-sm text-sage-3"
               >
                 Show more
               </button>
@@ -807,14 +807,14 @@ export function Board({ listings }: { listings: Listing[] }) {
                     </>
                   ) : (
                     <>
-                      <LuCrown className="h-3.5 w-3.5 text-accent" aria-hidden /> All-time ranking
+                      <LuCrown className="h-3.5 w-3.5 text-accent-fg" aria-hidden /> All-time ranking
                     </>
                   )}
                 </h3>
                 <button
                   type="button"
                   onClick={() => switchTab(sideTab)}
-                  className="flex items-center text-xs text-accent"
+                  className="flex items-center text-xs text-accent-fg"
                 >
                   See all <LuChevronRight className="h-3.5 w-3.5" />
                 </button>
@@ -832,7 +832,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                       <span className="num w-5 font-display text-xs text-faint">{String(r.rank).padStart(2, "0")}</span>
                       <Avatar src={r.avatar_url} handle={r.handle} size={28} square={r.platform === "website"} />
                       <span className="min-w-0 flex-1 truncate">{listingName(r)}</span>
-                      <span className="num font-display font-medium text-accent">{dollars(r.total)}</span>
+                      <span className="num font-display font-medium text-accent-fg">{dollars(r.total)}</span>
                     </li>
                   ))}
                 </ol>
@@ -851,7 +851,7 @@ function CrownDoodle() {
   return (
     <svg
       viewBox="0 0 50 45"
-      className="absolute -top-[0.3em] -right-[0.42em] h-[0.42em] w-[0.46em] rotate-[14deg] text-accent"
+      className="absolute -top-[0.3em] -right-[0.42em] h-[0.42em] w-[0.46em] rotate-[14deg] text-accent-fg"
       aria-hidden
     >
       <path
@@ -897,10 +897,10 @@ function Row({
       onKeyDown={(e) => e.key === "Enter" && open()}
       className={`group relative flex cursor-pointer items-center gap-3 px-3 transition sm:gap-4 sm:px-5 ${
         first
-          ? "mb-2 rounded-xl border border-[#596e34] bg-gradient-to-r from-[#253419] to-[#1c2615] py-5 shadow-[inset_3px_0_0_var(--accent)]"
+          ? "mb-2 rounded-xl border border-lead-line bg-gradient-to-r from-lead-from to-lead-to py-5 shadow-[inset_3px_0_0_var(--accent)]"
           : top
-            ? "mb-2 rounded-xl border border-[#303d23] bg-top py-4 hover:bg-[#1f2a18]"
-            : "border-b border-[#242e1c] py-4 hover:bg-[#1a2114]"
+            ? "mb-2 rounded-xl border border-soft-line bg-top py-4 hover:bg-soft-hover"
+            : "border-b border-row-line py-4 hover:bg-row-hover"
       }`}
     >
       {/* Mouse users: a pill floats over the row on hover. */}
@@ -909,7 +909,7 @@ function Row({
           type="button"
           onClick={claim}
           tabIndex={-1}
-          className="num pointer-events-none absolute -top-3.5 left-1/2 z-10 hidden -translate-x-1/2 translate-y-1 rounded-full bg-accent px-4 py-1.5 text-[13px] font-semibold whitespace-nowrap text-accent-ink opacity-0 shadow-[0_6px_20px_-6px] shadow-accent/50 transition group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 hover:bg-[#e0ff91] [@media(hover:hover)]:block"
+          className="num pointer-events-none absolute -top-3.5 left-1/2 z-10 hidden -translate-x-1/2 translate-y-1 rounded-full bg-accent px-4 py-1.5 text-[13px] font-semibold whitespace-nowrap text-accent-ink opacity-0 shadow-[0_6px_20px_-6px] shadow-accent/50 transition group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 hover:bg-accent-hover [@media(hover:hover)]:block"
         >
           claim this rank for {dollars(price)}
         </button>
@@ -917,7 +917,7 @@ function Row({
 
       <span
         className={`num flex w-7 shrink-0 flex-col items-center font-display leading-none tracking-tight sm:w-9 ${
-          first ? "text-2xl text-accent" : top ? "text-2xl text-[#b7cba3]" : "text-base text-[#7c8d6b]"
+          first ? "text-2xl text-accent-fg" : top ? "text-2xl text-sage-3" : "text-base text-sage-5"
         }`}
       >
         {first && <LuCrown className="mb-1 h-3.5 w-3.5" aria-hidden />}
@@ -926,13 +926,13 @@ function Row({
 
       <span className="relative shrink-0">
         <span
-          className={`block ${business ? "rounded-[14px]" : "rounded-full"} ${first ? "border-2 border-accent bg-[#1e2e14] p-[3px]" : ""}`}
+          className={`block ${business ? "rounded-[14px]" : "rounded-full"} ${first ? "border-2 border-accent bg-lead-avatar p-[3px]" : ""}`}
         >
           <Avatar src={row.avatar_url} handle={row.handle} size={size} square={business} />
         </span>
         <span
           className={`absolute -right-1 -bottom-0.5 grid h-5 w-5 place-items-center rounded-full border-2 ${
-            first ? "border-[#26361a] bg-accent text-accent-ink" : "border-bg bg-[#343f29] text-[#d0ddc3]"
+            first ? "border-badge-ring bg-accent text-accent-ink" : "border-bg bg-soft-2 text-sage-2"
           }`}
         >
           <PlatformIcon platform={row.platform} className="h-2.5 w-2.5" />
@@ -942,7 +942,7 @@ function Row({
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-3">
           <span
-            className={`truncate font-semibold tracking-tight transition group-hover:text-accent ${
+            className={`truncate font-semibold tracking-tight transition group-hover:text-accent-fg ${
               top ? "text-base sm:text-[17px]" : "text-[15px]"
             }`}
           >
@@ -950,14 +950,14 @@ function Row({
           </span>
           <span
             className={`num ml-auto shrink-0 font-display font-medium tracking-tight ${
-              first ? "text-2xl text-accent sm:text-[28px]" : top ? "text-xl text-[#dfeace] sm:text-2xl" : "text-lg"
+              first ? "text-2xl text-accent-fg sm:text-[28px]" : top ? "text-xl text-sage-1 sm:text-2xl" : "text-lg"
             }`}
           >
             {dollars(row.total)}
           </span>
         </div>
         {business && row.description && <p className="mt-0.5 truncate text-[13px] text-muted">{row.description}</p>}
-        <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-[#8f9e7f]">
+        <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-sage-4">
           <NicheIcon niche={row.niche} className="h-3.5 w-3.5 shrink-0" />
           <span className="shrink-0">{shortNiche(row.niche)}</span>
           {now !== null && (
@@ -974,7 +974,7 @@ function Row({
           <Link
             href={`/l/${row.id}`}
             onClick={(e) => e.stopPropagation()}
-            className="shrink-0 font-medium text-[#b9cb9d] transition hover:text-accent"
+            className="shrink-0 font-medium text-sage-3 transition hover:text-accent-fg"
           >
             details
           </Link>
@@ -986,7 +986,7 @@ function Row({
               onClick={claim}
               aria-label={`Claim rank ${row.rank} for ${dollars(price)}`}
               className={`num ml-auto shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition active:scale-95 [@media(hover:hover)]:hidden ${
-                first ? "bg-accent text-accent-ink" : "border border-[#3a4b2c] bg-[#202c18] text-[#c4d2ad]"
+                first ? "bg-accent text-accent-ink" : "border border-chip-line bg-soft text-sage-2"
               }`}
             >
               Claim · {dollars(price)}
