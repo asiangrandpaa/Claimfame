@@ -35,6 +35,24 @@ export async function isPublicUrl(url: URL): Promise<boolean> {
   }
 }
 
+const UA = "Mozilla/5.0 (compatible; claimfame-preview/1.0)";
+
+/**
+ * Fetch a user-supplied URL, following redirects by hand so every hop is re-checked against private
+ * addresses. Returns the final response (which may be an error status), or null if a hop isn't public.
+ */
+export async function fetchPublic(start: URL, headers: Record<string, string> = { "User-Agent": UA }) {
+  let url = start;
+  for (let hop = 0; hop < 4; hop++) {
+    if (!(await isPublicUrl(url))) return null;
+    const res = await fetch(url, { redirect: "manual", headers, signal: AbortSignal.timeout(5000) });
+    const next = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    if (!next) return Object.assign(res, { finalUrl: url });
+    url = new URL(next, url);
+  }
+  return null;
+}
+
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'", nbsp: " " };
 
 function clean(text: string | undefined, max: number): string | null {
@@ -76,19 +94,7 @@ export async function fetchSiteInfo(
   }
 
   try {
-    // Follow redirects by hand so every hop is checked.
-    let res: Response | null = null;
-    for (let hop = 0; hop < 4; hop++) {
-      if (!(await isPublicUrl(url))) return empty;
-      res = await fetch(url, {
-        redirect: "manual",
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; claimfame-preview/1.0)", Accept: "text/html" },
-        signal: AbortSignal.timeout(5000),
-      });
-      const next = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
-      if (!next) break;
-      url = new URL(next, url);
-    }
+    const res = await fetchPublic(url, { "User-Agent": UA, Accept: "text/html" });
     if (!res?.ok || !(res.headers.get("content-type") ?? "").includes("html")) return empty;
 
     // Only the <head> matters; cap how much we read.

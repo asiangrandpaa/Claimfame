@@ -35,7 +35,9 @@ async function loadAvatar(listing: {
   if (!listing.avatar_url) return null;
   if (listing.avatar_url.startsWith("/api/avatar/")) {
     const avatar = await fetchAvatar(listing.platform, listing.handle);
-    return avatar && { src: toDataUrl(avatar.bytes, avatar.type), small: avatar.small };
+    // The card renderer only draws PNG, JPEG and GIF; anything else (e.g. a .ico logo) falls back to the letter.
+    if (!avatar || !/^image\/(png|jpe?g|gif)\b/.test(avatar.type)) return null;
+    return { src: toDataUrl(avatar.bytes, avatar.type), small: avatar.small };
   }
   try {
     const res = await fetch(listing.avatar_url, { signal: AbortSignal.timeout(4000) });
