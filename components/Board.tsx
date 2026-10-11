@@ -126,7 +126,9 @@ export function Board({ listings }: { listings: Listing[] }) {
   const inScope = scope === "all" ? ofType : ofType.filter((l) => l.niche === scope);
   const chipNiches = type === "creator" ? CREATOR_NICHES : type === "business" ? BUSINESS_CATEGORIES : NICHES;
   const board = rankBoard(inScope, tab);
-  const todayBoard = rankBoard(inScope, "today");
+  // The sidebar previews whichever board isn't showing in the main list.
+  const sideTab: BoardKey = tab === "today" ? "all" : "today";
+  const sideBoard = rankBoard(inScope, sideTab);
   const entries: Entry[] = board;
 
   // Arriving from a listing page's "Take this spot" / "Raise it": bring the claim box into view.
@@ -785,23 +787,33 @@ export function Board({ listings }: { listings: Listing[] }) {
             <div className="rounded-2xl border border-line bg-surface p-5">
               <div className="flex items-center justify-between">
                 <h3 className="flex items-center gap-2 text-sm font-semibold">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> Today&apos;s ranking
+                  {sideTab === "today" ? (
+                    <>
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> Today&apos;s ranking
+                    </>
+                  ) : (
+                    <>
+                      <LuCrown className="h-3.5 w-3.5 text-accent" aria-hidden /> All-time ranking
+                    </>
+                  )}
                 </h3>
-                {tab !== "today" && (
-                  <button
-                    type="button"
-                    onClick={() => switchTab("today")}
-                    className="flex items-center text-xs text-accent"
-                  >
-                    See all <LuChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => switchTab(sideTab)}
+                  className="flex items-center text-xs text-accent"
+                >
+                  See all <LuChevronRight className="h-3.5 w-3.5" />
+                </button>
               </div>
-              {todayBoard.length === 0 ? (
-                <p className="mt-3 text-sm text-muted">Nobody has claimed a rank since midnight UTC.</p>
+              {sideBoard.length === 0 ? (
+                <p className="mt-3 text-sm text-muted">
+                  {sideTab === "today"
+                    ? "Nobody has claimed a rank since midnight UTC."
+                    : "Nobody is on this board yet."}
+                </p>
               ) : (
                 <ol className="mt-4 space-y-3">
-                  {todayBoard.slice(0, 5).map((r) => (
+                  {sideBoard.slice(0, 5).map((r) => (
                     <li key={r.id} className="flex items-center gap-2.5 text-sm">
                       <span className="num w-5 font-display text-xs text-faint">{String(r.rank).padStart(2, "0")}</span>
                       <Avatar src={r.avatar_url} handle={r.handle} size={28} square={r.platform === "website"} />
