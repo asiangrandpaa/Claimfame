@@ -1,7 +1,7 @@
 import { paymentBoards } from "@/lib/boards";
 import { getListings } from "@/lib/data";
 import { isNiche } from "@/lib/niches";
-import { createCheckout, paymentsConfigured } from "@/lib/payments";
+import { activeProvider } from "@/lib/payments";
 import { avatarUrl, PLATFORMS, profileUrl, validateHandle } from "@/lib/platforms";
 import { chargeAllowed, MAX_CHARGE, MIN_NEW, MIN_RAISE, TOP_PREMIUM } from "@/lib/rank";
 import { SITE } from "@/lib/site";
@@ -15,7 +15,8 @@ const fail = (message: string, status = 400) => Response.json({ error: message }
 
 export async function POST(req: Request) {
   const db = supabaseAdmin();
-  if (!db || !paymentsConfigured()) return fail("Checkout isn't open yet. Try again soon.", 503);
+  const provider = activeProvider();
+  if (!db || !provider.configured()) return fail("Checkout isn't open yet. Try again soon.", 503);
 
   let body: { platform?: unknown; handle?: unknown; niche?: unknown; charge?: unknown };
   try {
@@ -63,7 +64,7 @@ export async function POST(req: Request) {
   if (error || !claim) return fail("Couldn't start checkout. Try again.", 500);
 
   try {
-    const { url, sessionId } = await createCheckout({
+    const { url, sessionId } = await provider.createCheckout({
       claimId: claim.id,
       amountCents: charge * 100,
       returnUrl: `${SITE.url}/success?claim=${claim.id}`,
@@ -71,7 +72,7 @@ export async function POST(req: Request) {
     await db.from("claims").update({ provider_session_id: sessionId }).eq("id", claim.id);
     return Response.json({ url });
   } catch (e) {
-    console.error("checkout failed", e);
+    console.error(`${provider.name} checkout failed`, e);
     return fail("Couldn't reach the payment provider. Try again.", 502);
   }
 }
