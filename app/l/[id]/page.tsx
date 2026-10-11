@@ -20,10 +20,10 @@ export async function generateMetadata({ params }: PageProps<"/l/[id]">): Promis
   if (!details) return { title: "Listing not found · claimfame.lol" };
   const { listing, niche } = details;
   const name = listingName(listing);
-  return {
-    title: `${name} · #${niche.rank} in ${listing.niche} · claimfame.lol`,
-    description: `${name} is #${niche.rank} in ${listing.niche} on claimfame.lol, with ${fromCents(listing.total_cents)} paid.`,
-  };
+  const title = `${name} · #${niche.rank} in ${listing.niche} · claimfame.lol`;
+  const description = `${name} is #${niche.rank} in ${listing.niche} on claimfame.lol, with ${fromCents(listing.total_cents)} paid.`;
+  // Shared links preview the listing itself, not the site-wide title from the layout.
+  return { title, description, openGraph: { title, description, siteName: "claimfame.lol", type: "website" } };
 }
 
 export default function ListingPage({ params }: PageProps<"/l/[id]">) {
