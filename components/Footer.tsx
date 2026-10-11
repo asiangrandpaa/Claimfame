@@ -70,6 +70,15 @@ export function Footer({ revenueCents, creators }: { revenueCents?: number; crea
             height={60}
           />
         </a>
+        <a href="https://frogdr.com/claimfame.lol?utm_source=claimfame.lol" target="_blank">
+          {/* eslint-disable-next-line @next/next/no-img-element -- external badge, served as-is */}
+          <img
+            src="https://frogdr.com/claimfame.lol/badge-white.svg?badge=1&round=1&s=n"
+            alt="Monitor your Domain Rating with FrogDR"
+            width={250}
+            height={54}
+          />
+        </a>
       </div>
     </footer>
   );
