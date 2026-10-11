@@ -13,7 +13,6 @@ import {
   LuCrown,
   LuLayoutGrid,
   LuLink2,
-  LuLock,
   LuSparkles,
   LuStore,
   LuUser,
@@ -650,10 +649,6 @@ export function Board({ listings }: { listings: Listing[] }) {
           >
             Claim rank <LuArrowUpRight className="h-5 w-5" aria-hidden />
           </button>
-
-          <p className="mt-3 flex items-center justify-center gap-2 text-xs text-muted">
-            <LuLock className="h-3.5 w-3.5" aria-hidden /> No account. Just a little main character energy.
-          </p>
         </div>
       </section>
 
