@@ -1,5 +1,6 @@
 import "server-only";
 import { unwrapWebhook } from "@whop/sdk/helpers";
+import { envKey } from "../env";
 import { claimIdOf, type PaymentEvent, type PaymentProvider } from "./types";
 
 // Whop: each claim gets a checkout configuration with an inline one-time plan at that price.
@@ -19,11 +20,11 @@ const nested = (v: unknown, key: string) =>
 export const whopProvider: PaymentProvider = {
   name: "whop",
 
-  configured: () => Boolean(process.env.WHOP_API_KEY && process.env.WHOP_COMPANY_ID && process.env.WHOP_WEBHOOK_SECRET),
+  configured: () => Boolean(envKey("WHOP_API_KEY") && envKey("WHOP_COMPANY_ID") && envKey("WHOP_WEBHOOK_SECRET")),
 
   async createCheckout({ claimId, amountCents, returnUrl }) {
-    const key = process.env.WHOP_API_KEY;
-    const companyId = process.env.WHOP_COMPANY_ID;
+    const key = envKey("WHOP_API_KEY");
+    const companyId = envKey("WHOP_COMPANY_ID");
     if (!key || !companyId) throw new Error("Whop isn't configured.");
 
     const res = await fetch(`${API()}/checkout_configurations`, {
@@ -61,7 +62,7 @@ export const whopProvider: PaymentProvider = {
   parseWebhook(rawBody, headers): PaymentEvent {
     const event = unwrapWebhook<WhopEvent>(rawBody, {
       headers: Object.fromEntries(headers),
-      key: process.env.WHOP_WEBHOOK_SECRET,
+      key: envKey("WHOP_WEBHOOK_SECRET"),
     });
     const data = event.data ?? {};
     const type = event.type ?? "unknown";

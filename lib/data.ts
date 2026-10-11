@@ -31,7 +31,11 @@ export async function getListings(): Promise<Listing[]> {
     .gt("total_cents", 0)
     .order("total_cents", { ascending: false })
     .limit(2000);
-  if (error) throw new Error(`Loading listings failed: ${error.message}`);
+  if (error) {
+    // Don't take the whole site down (or fail a deploy) over a database hiccup.
+    console.error(`Loading listings failed: ${error.message}`);
+    return [];
+  }
 
   const today = utcToday();
   return (data as ListingRow[]).map(({ today_date, ...l }) => ({
@@ -56,7 +60,10 @@ export async function getRecentEvents(): Promise<TickerEvent[]> {
     .eq("listings.hidden", false)
     .order("created_at", { ascending: false })
     .limit(12);
-  if (error) throw new Error(`Loading activity failed: ${error.message}`);
+  if (error) {
+    console.error(`Loading activity failed: ${error.message}`);
+    return [];
+  }
 
   return (data ?? []).map((p) => {
     const listing = Array.isArray(p.listings) ? p.listings[0] : p.listings;

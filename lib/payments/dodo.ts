@@ -1,5 +1,6 @@
 import "server-only";
 import DodoPayments from "dodopayments";
+import { envKey } from "../env";
 import { claimIdOf, type PaymentProvider } from "./types";
 
 // Dodo Payments: merchant of record; one pay-what-you-want product priced per claim.
@@ -8,11 +9,11 @@ let client: DodoPayments | null | undefined;
 
 function dodo(): DodoPayments | null {
   if (client !== undefined) return client;
-  const key = process.env.DODO_PAYMENTS_API_KEY;
+  const key = envKey("DODO_PAYMENTS_API_KEY");
   client = key
     ? new DodoPayments({
         bearerToken: key,
-        webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY ?? null,
+        webhookKey: envKey("DODO_PAYMENTS_WEBHOOK_KEY") ?? null,
         environment: process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode" ? "live_mode" : "test_mode",
       })
     : null;
@@ -24,11 +25,11 @@ const id = (paymentId: string) => `dodo:${paymentId}`;
 export const dodoProvider: PaymentProvider = {
   name: "dodo",
 
-  configured: () => Boolean(dodo() && process.env.DODO_PRODUCT_ID && process.env.DODO_PAYMENTS_WEBHOOK_KEY),
+  configured: () => Boolean(dodo() && envKey("DODO_PRODUCT_ID") && envKey("DODO_PAYMENTS_WEBHOOK_KEY")),
 
   async createCheckout({ claimId, amountCents, returnUrl }) {
     const api = dodo();
-    const productId = process.env.DODO_PRODUCT_ID;
+    const productId = envKey("DODO_PRODUCT_ID");
     if (!api || !productId) throw new Error("Dodo isn't configured.");
 
     // The product must have pay-what-you-want enabled so `amount` sets the price.
@@ -43,7 +44,7 @@ export const dodoProvider: PaymentProvider = {
 
   parseWebhook(rawBody, headers) {
     const api = dodo();
-    if (!api || !process.env.DODO_PAYMENTS_WEBHOOK_KEY) throw new Error("Dodo webhooks aren't configured.");
+    if (!api || !envKey("DODO_PAYMENTS_WEBHOOK_KEY")) throw new Error("Dodo webhooks aren't configured.");
 
     const event = api.webhooks.unwrap(rawBody, {
       headers: {
