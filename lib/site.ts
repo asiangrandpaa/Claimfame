@@ -18,3 +18,9 @@ export const SITE = {
  * It stays on until NEXT_PUBLIC_LAUNCHED=true is set, so a forgotten setting fails safe.
  */
 export const PREVIEW = process.env.NEXT_PUBLIC_LAUNCHED !== "true";
+
+/** True when the active payment provider is in a test/sandbox mode (no real money moves). */
+export function paymentsInTestMode(): boolean {
+  if (process.env.PAYMENTS_PROVIDER === "whop") return process.env.WHOP_ENVIRONMENT !== "production";
+  return process.env.DODO_PAYMENTS_ENVIRONMENT !== "live_mode";
+}

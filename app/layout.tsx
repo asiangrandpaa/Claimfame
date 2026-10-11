@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
-import { PREVIEW, SITE } from "@/lib/site";
+import { paymentsInTestMode, PREVIEW, SITE } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -36,9 +36,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {PREVIEW && (
           <p className="bg-accent px-4 py-2 text-center text-xs font-medium text-accent-ink">
             <b className="font-semibold">Preview:</b> claimfame.lol is launching soon.{" "}
-            {process.env.NEXT_PUBLIC_SUPABASE_URL
-              ? "Payments are in test mode, so no real money is charged."
-              : "Everything here is demo data, and no payments are taken."}
+            {!process.env.NEXT_PUBLIC_SUPABASE_URL
+              ? "Everything here is demo data, and no payments are taken."
+              : paymentsInTestMode()
+                ? "Payments are in test mode, so no real money is charged."
+                : "Early access: payments are live."}
           </p>
         )}
         {children}
