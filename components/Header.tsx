@@ -12,9 +12,14 @@ export function Header() {
     <>
       <header className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between px-4 sm:h-24 sm:px-6">
         <Logo />
-        <Link href="/rules" className="flex items-center gap-1.5 text-sm text-muted transition hover:text-accent">
-          Rules <LuArrowRight className="h-3.5 w-3.5" aria-hidden />
-        </Link>
+        <nav className="flex items-center gap-5 text-sm text-muted">
+          <Link href="/faq" className="transition hover:text-accent">
+            FAQ
+          </Link>
+          <Link href="/rules" className="flex items-center gap-1.5 transition hover:text-accent">
+            Rules <LuArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        </nav>
       </header>
 
       <div className="border-y border-line bg-[#161912]">

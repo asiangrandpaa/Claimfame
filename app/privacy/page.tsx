@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { A, DocPage, List, P, Section } from "@/components/Doc";
-import { SITE } from "@/lib/site";
+import { PAYMENT_PROVIDER, SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy Policy · claimfame.lol" };
 
-// Placeholder policy matching what the site actually collects. Update it if that changes.
+// Matches what the site actually collects. Update it whenever that changes (e.g. if outbid emails are added).
 
 export default function PrivacyPage() {
   return (
@@ -14,71 +14,111 @@ export default function PrivacyPage() {
       updated={SITE.lastUpdated}
       intro={
         <p>
-          This policy explains what {SITE.name}, operated by {SITE.operator} ({SITE.location}), collects and why. We
-          collect as little as we can. There are no accounts, no ads, and no tracking cookies.
+          This policy explains what {SITE.name}, run by {SITE.operator} ({SITE.location}), collects and why. We collect
+          as little as we can: there are no accounts, no ads, and no cookies of our own.
         </p>
       }
     >
       <Section title="If you pay">
         <List>
           <li>
-            <b className="text-text">Your email address</b>, collected at checkout. We use it to send your receipt and,
-            if the creator you paid for is pushed down the board, an occasional &quot;you got outbid&quot; email (at
-            most one per listing per hour). Every email has a way to stop them.
+            <b className="text-text">Your email address.</b> {PAYMENT_PROVIDER.name} collects it at checkout and passes
+            it to us with the payment confirmation. We keep it with the payment record so we can match refunds,
+            disputes, and support requests to the right payment. We never show it on the site, sell it, or use it for
+            marketing. Your receipt comes from {PAYMENT_PROVIDER.name}.
           </li>
           <li>
-            <b className="text-text">Payment details</b> are handled by our payment provider. We receive a payment ID,
-            amount, and status, never your full card or bank details.
+            <b className="text-text">Payment details.</b> Card and bank details go to {PAYMENT_PROVIDER.name}, never to
+            us. We receive a payment ID, the amount, and whether it succeeded, was refunded, or was disputed. See{" "}
+            {PAYMENT_PROVIDER.name}&apos;s <A href={PAYMENT_PROVIDER.privacy}>privacy policy</A>.
           </li>
-          <li>Your email is never shown on the site or sold to anyone.</li>
+          <li>
+            <b className="text-text">What you claimed.</b> The link you pasted, the category, and the amount. This is
+            stored when you start checkout, even if you don&apos;t finish paying. It doesn&apos;t include anything about
+            you.
+          </li>
         </List>
       </Section>
 
-      <Section title="If you're a listed creator">
+      <Section title="If you're listed">
         <P>
-          We show your public handle, profile link, and public profile photo, which we fetch from your public profile
-          and cache. We don&apos;t collect anything that isn&apos;t already public. You can ask us to remove your
-          listing at any time on the <A href="/remove">removal page</A>.
+          A listing shows public information: for a creator, the handle, profile link, and public profile photo; for a
+          business, the website&apos;s name, one-line description, and logo as published on the site. To get these we
+          read the public profile page or website, or ask a lookup service (see below). We also show the total paid,
+          rank, clicks, and dates. Anyone listed can ask for removal on the <A href="/remove">removal page</A>.
         </P>
       </Section>
 
       <Section title="If you just visit">
-        <P>
-          We don&apos;t use advertising or tracking cookies. We count visits with Vercel Web Analytics, which uses no
-          cookies and doesn&apos;t identify you, and the &ldquo;online&rdquo; number counts open tabs without storing
-          anything. Our hosting provider keeps standard server logs (such as IP address and browser type) for security
-          and to keep the site running. If you send a removal request, we keep
-          the details you give us so we can act on it.
-        </P>
+        <List>
+          <li>
+            <b className="text-text">Visits.</b> We count visits with Vercel Web Analytics. It uses no cookies and
+            records pages viewed, where you came from, and your country, device, and browser type, only as totals. It
+            doesn&apos;t identify you.
+          </li>
+          <li>
+            <b className="text-text">The &ldquo;online&rdquo; number.</b> Each open tab joins a live channel on Supabase
+            under a random ID that changes every visit. Nothing is saved once you leave.
+          </li>
+          <li>
+            <b className="text-text">Clicks.</b> When you open a listing from the board, we add one to its click count.
+            We don&apos;t record who clicked, and we skip known bots.
+          </li>
+          <li>
+            <b className="text-text">Server logs.</b> Our hosting providers keep standard logs, such as IP address and
+            browser type, for a short time for security and to keep the site running.
+          </li>
+          <li>
+            <b className="text-text">Messages.</b> If you email us, for example to ask for a removal, we keep the
+            conversation as long as needed to deal with it.
+          </li>
+        </List>
       </Section>
 
       <Section title="Who we share data with">
-        <P>Only the services needed to run the site, each bound by its own privacy terms:</P>
+        <P>Only the services needed to run the site, each under its own privacy terms:</P>
         <List>
-          <li>our payment provider, to process payments;</li>
-          <li>our database and hosting providers, to store listings and serve the site;</li>
-          <li>our email provider, to send receipts and outbid alerts.</li>
+          <li>
+            <A href={PAYMENT_PROVIDER.url}>{PAYMENT_PROVIDER.name}</A>, to run checkout and confirm payments;
+          </li>
+          <li>Vercel, to host the site and count visits;</li>
+          <li>Supabase, to store the board and run the live &ldquo;online&rdquo; count;</li>
+          <li>
+            unavatar.io, Google&apos;s favicon service, and GitHub, to fetch public profile photos and logos for
+            listings;
+          </li>
+          <li>our email provider, to receive and answer messages.</li>
         </List>
-        <P>We may also disclose data if the law requires it.</P>
+        <P>
+          Some of these services store data outside India, mainly in the United States. We don&apos;t sell personal
+          data. We may disclose it if the law requires it.
+        </P>
       </Section>
 
       <Section title="How long we keep it">
-        <P>
-          Payment records are kept as long as tax and accounting law requires. Removal requests are kept for as long as
-          needed to handle them. You can ask us to delete your email address from outbid alerts at any time.
-        </P>
+        <List>
+          <li>
+            Payment records, including the payer&apos;s email, are kept as long as tax and accounting law requires.
+          </li>
+          <li>
+            Listings stay until they&apos;re removed. After that, they&apos;re hidden but kept with their payment
+            history.
+          </li>
+          <li>Messages are kept as long as needed to handle them.</li>
+        </List>
       </Section>
 
       <Section title="Your rights">
         <P>
-          You can ask to see, correct, or delete the personal data we hold about you, as provided under India&apos;s
-          Digital Personal Data Protection Act and other laws that apply to you. Email{" "}
-          <A href={`mailto:${SITE.email}`}>{SITE.email}</A> and we&apos;ll respond within 30 days.
+          You can ask to see, correct, or delete the personal data we hold about you, or raise a complaint, under
+          India&apos;s Digital Personal Data Protection Act, 2023, and any other law that applies to you, such as the
+          GDPR. Email <A href={`mailto:${SITE.email}`}>{SITE.email}</A> and we&apos;ll respond within 30 days. Some
+          payment records must be kept by law even if you ask us to delete them.
         </P>
       </Section>
 
       <Section title="Children">
-        <P>The site is not meant for anyone under 18, and we don&apos;t knowingly collect data from children.</P>
+        <P>The site is for adults. We don&apos;t knowingly collect data from anyone under 18.</P>
       </Section>
 
       <Section title="Changes">

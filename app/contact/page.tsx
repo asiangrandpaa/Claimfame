@@ -9,7 +9,7 @@ export default function ContactPage() {
     <DocPage
       eyebrow="SAY HI"
       title="Contact"
-      intro={<p>Questions, refunds, wrong niche, or anything else: we read every message.</p>}
+      intro={<p>Questions, refunds, wrong category, or anything else: we read every message.</p>}
     >
       <Section title="Email">
         <P>
@@ -21,7 +21,7 @@ export default function ContactPage() {
 
       <Section title="Remove a profile">
         <P>
-          If you&apos;re a creator and want off the board, use the <A href="/remove">removal page</A>.
+          Listed and want off the board? Use the <A href="/remove">removal page</A>.
         </P>
       </Section>
 

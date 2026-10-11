@@ -32,6 +32,16 @@ export async function POST(req: Request) {
   const parsed = validateHandle(body.platform as Platform, String(body.handle ?? ""));
   if (!parsed.ok) return fail(parsed.needsPlatform ? "Pick a platform." : parsed.error);
 
+  // Removed listings stay off the board, so never take money for one.
+  const { data: removed } = await db
+    .from("listings")
+    .select("id")
+    .eq("platform", parsed.platform)
+    .eq("handle", parsed.handle)
+    .eq("hidden", true)
+    .maybeSingle();
+  if (removed) return fail("This listing was removed from the board and can't be claimed.", 403);
+
   const charge = Number(body.charge);
   if (!Number.isInteger(charge) || charge > MAX_CHARGE) return fail("Amounts are whole dollars.");
 

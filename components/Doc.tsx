@@ -3,7 +3,7 @@ import { LuAsterisk } from "react-icons/lu";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 
-/** Shared layout for text pages: Rules, Terms, Privacy, Refunds, Contact, Remove. */
+/** Shared layout for text pages: Rules, FAQ, Terms, Privacy, Refunds, Contact, Remove. */
 export function DocPage({
   eyebrow,
   title,

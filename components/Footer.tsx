@@ -5,11 +5,12 @@ import { Logo } from "./Logo";
 
 const LINKS = [
   { href: "/rules", label: "Rules" },
+  { href: "/faq", label: "FAQ" },
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },
   { href: "/refunds", label: "Refunds" },
   { href: "/contact", label: "Contact" },
-  { href: "/remove", label: "Remove my profile" },
+  { href: "/remove", label: "Remove a listing" },
 ];
 
 export function Footer({ revenueCents, creators }: { revenueCents?: number; creators?: number }) {

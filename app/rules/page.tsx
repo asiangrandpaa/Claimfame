@@ -23,7 +23,7 @@ export default function RulesPage() {
         <p className="mt-4">One payment counts on both boards. They just look at different windows of time.</p>
         <List>
           <li>
-            <Em>All-time</Em> is the main board. Rank is everything ever paid for that creator. It never expires.
+            <Em>All-time</Em> is the main board. Rank is everything ever paid for that listing. It never expires.
           </li>
           <li>
             <Em>Today</Em> is the current UTC day, midnight to midnight. Rank is what was paid since midnight UTC. The
@@ -54,8 +54,9 @@ export default function RulesPage() {
             least $1 above the current one, and checkout only charges the difference.
           </li>
           <li>
-            Anyone can list any creator. Fans can pay to push their favourite creator up. Every payment adds to that
-            creator&apos;s total.
+            Anyone can list any public creator or business. Fans can pay to push their favourite up. Every payment adds
+            to that listing&apos;s total. Being listed doesn&apos;t mean the creator or business is involved with
+            claimfame or endorses it.
           </li>
         </List>
       </Section>
@@ -74,7 +75,10 @@ export default function RulesPage() {
             Chat and invite links are not allowed: Telegram, WhatsApp, Discord, and similar. The board is for profiles
             and products, not group chats.
           </li>
-          <li>Sexual or adult content, gambling, and anything illegal are not allowed.</li>
+          <li>
+            Sexual or adult content, gambling, scams, malware, impersonation, profiles of minors, and anything illegal
+            are not allowed.
+          </li>
           <li>Link shorteners are not allowed. Query parameters and tracking codes are stripped from links.</li>
         </List>
       </Section>
@@ -95,12 +99,18 @@ export default function RulesPage() {
 
       <Section title="After you pay">
         <List>
-          <li>The listing is public. Tapping it opens the creator&apos;s profile or the business&apos;s website.</li>
+          <li>
+            The listing is public. Tapping it opens the creator&apos;s profile or the business&apos;s website. Your rank
+            is set when the payment is confirmed, so if someone else pays first, you may land a spot lower.
+          </li>
           <li>
             A completed payment is what claims the rank. Payments are final; see the{" "}
             <A href="/refunds">Refund Policy</A> for the exceptions.
           </li>
-          <li>Creators can ask to be removed from the board at any time. Removed listings are not refunded.</li>
+          <li>
+            Anyone listed can ask to be removed at any time. Removed listings stay off the board, can&apos;t be claimed
+            again, and aren&apos;t refunded.
+          </li>
           <li>
             Paying means you agree to the <A href="/terms">Terms of Service</A> and{" "}
             <A href="/privacy">Privacy Policy</A>.

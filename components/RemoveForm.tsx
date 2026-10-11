@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { LuCircleAlert, LuMail } from "react-icons/lu";
-import { parseProfile, PLATFORM_LABEL } from "@/lib/platforms";
+import { displayHandle, parseProfile, PLATFORM_LABEL } from "@/lib/platforms";
 
-// Until the database exists, requests go out as a pre-filled email.
-// Step 7 replaces this with a POST that saves to removal_requests.
+// Requests go out as a pre-filled email to the support address, so nothing is stored on the site.
 
 const field =
   "w-full rounded-xl border border-[#363d2d] bg-bg px-4 text-base text-text outline-none placeholder:text-faint focus:border-accent/60";
@@ -27,13 +26,11 @@ export function RemoveForm({ email }: { email: string }) {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim())) return setError("Enter an email we can reply to.");
     setError(null);
-    const subject = `Removal request: ${PLATFORM_LABEL[parsed.platform]} @${parsed.handle}`;
-    const body = [
-      `Profile: ${PLATFORM_LABEL[parsed.platform]} @${parsed.handle}`,
-      `Reply to: ${contact.trim()}`,
-      "",
-      reason.trim() || "(no reason given)",
-    ].join("\n");
+    const name = `${PLATFORM_LABEL[parsed.platform]} ${displayHandle(parsed.platform, parsed.handle)}`;
+    const subject = `Removal request: ${name}`;
+    const body = [`Listing: ${name}`, `Reply to: ${contact.trim()}`, "", reason.trim() || "(no reason given)"].join(
+      "\n",
+    );
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   };
@@ -49,7 +46,7 @@ export function RemoveForm({ email }: { email: string }) {
           <a href={`mailto:${email}`} className="text-accent hover:underline">
             {email}
           </a>{" "}
-          with your profile link.
+          with the profile or website link.
         </p>
       </div>
     );
@@ -58,11 +55,11 @@ export function RemoveForm({ email }: { email: string }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-3 rounded-2xl border border-line bg-surface p-4 sm:p-5">
       <label className="block">
-        <span className="mb-1.5 block text-sm text-text">Profile link</span>
+        <span className="mb-1.5 block text-sm text-text">Profile or website link</span>
         <input
           value={link}
           onChange={(e) => setLink(e.target.value)}
-          placeholder="instagram.com/yourname"
+          placeholder="instagram.com/yourname or yoursite.com"
           inputMode="url"
           autoCapitalize="none"
           autoCorrect="off"

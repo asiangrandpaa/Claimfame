@@ -28,6 +28,17 @@ export const SUPABASE_PUBLIC = {
  */
 export const PREVIEW = process.env.NEXT_PUBLIC_LAUNCHED !== "true";
 
+/** The provider that runs checkout, named on the legal pages so they always match PAYMENTS_PROVIDER. */
+export const PAYMENT_PROVIDER =
+  process.env.PAYMENTS_PROVIDER === "whop"
+    ? { name: "Whop", url: "https://whop.com", terms: "https://whop.com/tos/", privacy: "https://whop.com/privacy/" }
+    : {
+        name: "Dodo Payments",
+        url: "https://dodopayments.com",
+        terms: "https://dodopayments.com/legal/terms-of-use",
+        privacy: "https://dodopayments.com/legal/privacy-policy",
+      };
+
 /** True when the active payment provider is in a test/sandbox mode (no real money moves). */
 export function paymentsInTestMode(): boolean {
   if (process.env.PAYMENTS_PROVIDER === "whop") return process.env.WHOP_ENVIRONMENT !== "production";
