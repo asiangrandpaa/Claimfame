@@ -97,7 +97,9 @@ export const SEED_LISTINGS: Listing[] = [
     description: null,
     total_cents: total * 100,
     today_cents: today * 100,
+    clicks: Math.round(total * 1.7) + (i * 37) % 90,
     created_at: new Date(BASE + i * 3_600_000 * 7).toISOString(),
+    last_claimed_at: new Date(BASE + i * 3_600_000 * 7 + (today ? 30 * 86_400_000 : 0)).toISOString(),
   })),
   ...BUSINESSES.map(([key, title, description, niche, total, today], i) => ({
     id: `seed-b${i + 1}`,
@@ -110,7 +112,9 @@ export const SEED_LISTINGS: Listing[] = [
     description,
     total_cents: total * 100,
     today_cents: today * 100,
+    clicks: Math.round(total * 2.3) + (i * 53) % 120,
     created_at: new Date(BASE + i * 3_600_000 * 11).toISOString(),
+    last_claimed_at: new Date(BASE + i * 3_600_000 * 11).toISOString(),
   })),
 ];
 

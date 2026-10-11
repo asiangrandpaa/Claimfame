@@ -16,7 +16,10 @@ export type Listing = {
   total_cents: number;
   /** Sum of payments since 00:00 UTC today. Computed, not stored. */
   today_cents: number;
+  /** Visits from the board to the profile or website. */
+  clicks: number;
   created_at: string;
+  last_claimed_at: string;
 };
 
 export type BoardKey = "all" | "today";

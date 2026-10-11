@@ -1,7 +1,8 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { listingName } from "./platforms";
-import { sortEntries } from "./rank";
+import { rankBoard, type Ranked } from "./boards";
+import { priceForRank, sortEntries } from "./rank";
 import { SEED_EVENTS, SEED_LISTINGS } from "./seed";
 import { supabaseAdmin } from "./supabase";
 import type { Listing, Platform, TickerEvent } from "./types";
@@ -28,7 +29,7 @@ export async function getListings(): Promise<Listing[]> {
   const { data, error } = await db
     .from("listings")
     .select(
-      "id, platform, handle, profile_url, avatar_url, niche, title, description, total_cents, today_cents, today_date, created_at",
+      "id, platform, handle, profile_url, avatar_url, niche, title, description, total_cents, today_cents, today_date, clicks, created_at, last_claimed_at",
     )
     .eq("hidden", false)
     .gt("total_cents", 0)
@@ -44,6 +45,8 @@ export async function getListings(): Promise<Listing[]> {
   return (data as ListingRow[]).map(({ today_date, ...l }) => ({
     ...l,
     total_cents: Number(l.total_cents),
+    clicks: Number(l.clicks),
+    last_claimed_at: l.last_claimed_at ?? l.created_at,
     today_cents: today_date === today ? Number(l.today_cents) : 0,
   }));
 }
@@ -89,4 +92,41 @@ export async function getRankedListing(id: string): Promise<(Listing & { rank: n
   const listing = sorted[index];
   const nicheRank = sorted.filter((l) => l.niche === listing.niche).findIndex((l) => l.id === id) + 1;
   return { ...listing, rank: index + 1, nicheRank };
+}
+
+export type ListingDetails = {
+  listing: Listing;
+  overall: { rank: number; of: number };
+  niche: { rank: number; of: number };
+  /** Rank on today's overall board, or null if nothing was paid for it today. */
+  today: { rank: number; of: number } | null;
+  /** Cheapest total a new listing needs to take this listing's spot in its category. */
+  priceToTake: number;
+  /** The rest of the category's top five. */
+  neighbors: Ranked[];
+};
+
+/** Everything the listing details page shows, or null if the listing doesn't exist. */
+export async function getListingDetails(id: string): Promise<ListingDetails | null> {
+  const listings = await getListings();
+  const listing = listings.find((l) => l.id === id);
+  if (!listing) return null;
+
+  const overall = rankBoard(listings, "all");
+  const inNiche = rankBoard(
+    listings.filter((l) => l.niche === listing.niche),
+    "all",
+  );
+  const today = rankBoard(listings, "today");
+  const rankOf = (board: Ranked[]) => board.find((r) => r.id === id)?.rank ?? 0;
+  const nicheRank = rankOf(inNiche);
+
+  return {
+    listing,
+    overall: { rank: rankOf(overall), of: overall.length },
+    niche: { rank: nicheRank, of: inNiche.length },
+    today: rankOf(today) ? { rank: rankOf(today), of: today.length } : null,
+    priceToTake: priceForRank(inNiche, nicheRank),
+    neighbors: inNiche.filter((r) => r.id !== id).slice(0, 5),
+  };
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   LuArrowRight,
@@ -56,14 +58,22 @@ import { StepButton } from "./Stepper";
 const PAGE_SIZE = 50;
 
 export function Board({ listings }: { listings: Listing[] }) {
-  const [tab, setTab] = useState<BoardKey>("all");
-  const [nicheFilter, setNicheFilter] = useState<string>("all");
+  // Links from listing pages: ?niche=…&take=<rank>, ?link=<profile or site>, ?tab=today.
+  const params = useSearchParams();
+  const paramNiche = params.get("niche");
+  const startNiche = paramNiche && NICHES.includes(paramNiche) ? paramNiche : "all";
+  const [tab, setTab] = useState<BoardKey>(params.get("tab") === "today" ? "today" : "all");
+  const [nicheFilter, setNicheFilter] = useState<string>(startNiche);
+  const [takeRank, setTakeRank] = useState<number | null>(() => {
+    const n = Number(params.get("take"));
+    return Number.isInteger(n) && n > 0 ? n : null;
+  });
   const [typeFilter, setTypeFilter] = useState<"all" | ListingKind>("all");
   const [visible, setVisible] = useState(PAGE_SIZE);
 
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(() => params.get("link") ?? "");
   const [pickedPlatform, setPickedPlatform] = useState<Platform | null>(null);
-  const [niche, setNiche] = useState("");
+  const [niche, setNiche] = useState(startNiche === "all" ? "" : startNiche);
   const [amount, setAmount] = useState<number | null>(null); // target total in dollars
   const [notice, setNotice] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<ClaimSummary | null>(null);
@@ -111,6 +121,14 @@ export function Board({ listings }: { listings: Listing[] }) {
   const todayBoard = rankBoard(inScope, "today");
   const entries: Entry[] = board;
 
+  // Arriving from a listing page's "Take this spot" / "Raise it": bring the claim box into view.
+  useEffect(() => {
+    if (params.get("take") || params.get("link")) {
+      claimCardRef.current?.scrollIntoView({ block: "center" });
+      if (!params.get("link")) inputRef.current?.focus({ preventScroll: true });
+    }
+  }, [params]);
+
   // Keep the active niche chip in view (e.g. after picking a niche from the dropdown).
   useEffect(() => {
     const row = chipsRef.current;
@@ -131,7 +149,9 @@ export function Board({ listings }: { listings: Listing[] }) {
 
   const normalize = (value: number) =>
     snapTotal(active, boards, value, 1) ?? snapTotal(active, boards, value, -1) ?? minTotal(self);
-  const target = normalize(amount ?? priceForRank(entries, 1, self));
+  // A "Take this spot" link pre-fills the price for that rank until the visitor changes anything.
+  const takeTarget = takeRank && takeRank <= entries.length ? priceForRank(entries, takeRank, self) : null;
+  const target = normalize(amount ?? takeTarget ?? priceForRank(entries, 1, self));
   const targetRank = rankFor(entries, target, self);
   const charge = target - (self?.total ?? 0);
   const ready = parsed.ok && !!claimNiche;
@@ -153,7 +173,10 @@ export function Board({ listings }: { listings: Listing[] }) {
     const p = parseProfile(value);
     const next = p.ok ? listings.find((l) => l.platform === p.platform && l.handle === p.handle) : undefined;
     // An existing creator's totals differ, so don't carry an amount across creators.
-    if (next?.id !== existing?.id) setAmount(null);
+    if (next?.id !== existing?.id) {
+      setAmount(null);
+      setTakeRank(null);
+    }
     setInput(value);
     setPickedPlatform(null);
     setNotice(null);
@@ -232,6 +255,7 @@ export function Board({ listings }: { listings: Listing[] }) {
     setNicheFilter(n);
     setVisible(PAGE_SIZE);
     setAmount(null);
+    setTakeRank(null);
     if (n !== "all" && (!kind || isNicheFor(kind, n))) setNiche(n);
   };
 
@@ -239,6 +263,7 @@ export function Board({ listings }: { listings: Listing[] }) {
     setTypeFilter(t);
     setVisible(PAGE_SIZE);
     setAmount(null);
+    setTakeRank(null);
     if (t !== "all" && nicheFilter !== "all" && !nichesFor(t).includes(nicheFilter)) setNicheFilter("all");
   };
 
@@ -246,6 +271,7 @@ export function Board({ listings }: { listings: Listing[] }) {
     setTab(t);
     setVisible(PAGE_SIZE);
     setAmount(null);
+    setTakeRank(null);
   };
 
   // ----- List -----
@@ -692,7 +718,8 @@ function Row({
 }) {
   const top = row.rank <= 3;
   const first = row.rank === 1;
-  const open = () => window.open(row.profile_url, "_blank", "noopener,noreferrer");
+  // Through /go so the visit is counted.
+  const open = () => window.open(`/go/${row.id}`, "_blank", "noopener,noreferrer");
   const domain = row.profile_url.replace(/^https:\/\//, "");
   const business = row.platform === "website";
   const size = first ? 52 : top ? 50 : 44;
@@ -779,7 +806,17 @@ function Row({
             </span>
           )}
           <span className="hidden text-faint sm:inline">·</span>
-          <span className="hidden truncate sm:inline">{domain}</span>
+          <span className="hidden min-w-0 truncate sm:inline">{domain}</span>
+          <span className="hidden text-faint sm:inline">·</span>
+          <span className="num hidden shrink-0 sm:inline">{row.clicks.toLocaleString("en-US")} clicks</span>
+          <span className="text-faint">·</span>
+          <Link
+            href={`/l/${row.id}`}
+            onClick={(e) => e.stopPropagation()}
+            className="shrink-0 font-medium text-[#b9cb9d] transition hover:text-accent"
+          >
+            details
+          </Link>
 
           {/* Touch screens can't hover, so they get a small button instead. */}
           {price !== null && (
