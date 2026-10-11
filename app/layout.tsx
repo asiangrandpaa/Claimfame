@@ -18,7 +18,8 @@ const space = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: "claimfame.lol: a little fame, a lot of audacity",
-  description: "A leaderboard for the internet. Back your favorite creator, claim your spot, and make a little noise.",
+  description:
+    "claimfame is a public leaderboard for creators and businesses. Claim your rank, back your favorite creator, and make a little noise.",
   // In preview, ask search engines not to index anything (robots.txt also blocks crawling).
   robots: PREVIEW ? { index: false, follow: false, googleBot: { index: false, follow: false } } : undefined,
 };
