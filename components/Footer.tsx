@@ -44,8 +44,8 @@ export function Footer({ revenueCents, creators }: { revenueCents?: number; crea
           ))}
         </nav>
       </div>
-      {/* Directory badge, kept as provided (they check for this exact link). */}
-      <div className="mt-6 flex justify-center sm:justify-start">
+      {/* Directory badges, kept as provided (they check for these exact links). */}
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
         <a
           href="https://publishyoursaas.com/listing/claimfame-lol"
           target="_blank"
@@ -57,6 +57,16 @@ export function Footer({ revenueCents, creators }: { revenueCents?: number; crea
             src="https://publishyoursaas.com/publishyoursaas-badge.svg"
             alt="claimfame.lol: a little fame, a lot of audacity is listed on publishyoursaas"
             width={240}
+            height={60}
+          />
+        </a>
+        <a href="https://smollaunch.com" target="_blank" rel="noopener">
+          {/* eslint-disable-next-line @next/next/no-img-element -- external badge, served as-is */}
+          <img
+            src="https://smollaunch.com/badges/featured.svg"
+            alt="Claim Fame — Featured on Smol Launch"
+            loading="lazy"
+            width={250}
             height={60}
           />
         </a>
