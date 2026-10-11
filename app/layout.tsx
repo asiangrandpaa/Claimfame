@@ -35,8 +35,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         {PREVIEW && (
           <p className="bg-accent px-4 py-2 text-center text-xs font-medium text-accent-ink">
-            <b className="font-semibold">Preview:</b> claimfame.lol is launching soon. Everything here is demo data, and
-            no payments are taken.
+            <b className="font-semibold">Preview:</b> claimfame.lol is launching soon.{" "}
+            {process.env.NEXT_PUBLIC_SUPABASE_URL
+              ? "Payments are in test mode, so no real money is charged."
+              : "Everything here is demo data, and no payments are taken."}
           </p>
         )}
         {children}

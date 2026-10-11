@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { LuArrowRight, LuX } from "react-icons/lu";
+import { LuArrowRight, LuCircleAlert, LuLoaderCircle, LuX } from "react-icons/lu";
 import { dollars } from "@/lib/format";
 import type { Platform } from "@/lib/types";
 import { Avatar } from "./Avatar";
@@ -31,10 +31,24 @@ export function ConfirmClaim({
 }: {
   claim: ClaimSummary | null;
   onClose: () => void;
-  onConfirm: () => void;
+  /** Starts checkout; resolves to an error message, or null when it's redirecting. */
+  onConfirm: () => Promise<string | null>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const confirm = async () => {
+    setBusy(true);
+    setError(null);
+    const message = await onConfirm();
+    // On success the page is navigating away to checkout, so stay busy.
+    if (message) {
+      setError(message);
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     const dialog = ref.current;
@@ -48,6 +62,8 @@ export function ConfirmClaim({
       ref={ref}
       onClose={() => {
         setAgreed(false);
+        setBusy(false);
+        setError(null);
         onClose();
       }}
       // Clicking the dimmed backdrop (the dialog element itself) closes it.
@@ -143,6 +159,15 @@ export function ConfirmClaim({
             </Link>
           </p>
 
+          {error && (
+            <p
+              role="alert"
+              className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#5c3328] bg-[#2a1813] px-4 py-3 text-sm text-[#ff9f88]"
+            >
+              <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {error}
+            </p>
+          )}
+
           <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-line pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
@@ -153,11 +178,19 @@ export function ConfirmClaim({
             </button>
             <button
               type="button"
-              disabled={!agreed}
-              onClick={onConfirm}
+              disabled={!agreed || busy}
+              onClick={confirm}
               className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold whitespace-nowrap text-accent-ink transition hover:bg-[#e0ff91] disabled:cursor-not-allowed disabled:opacity-40 sm:h-11"
             >
-              Continue to checkout <LuArrowRight className="h-4 w-4" aria-hidden />
+              {busy ? (
+                <>
+                  <LuLoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> Opening checkout…
+                </>
+              ) : (
+                <>
+                  Continue to checkout <LuArrowRight className="h-4 w-4" aria-hidden />
+                </>
+              )}
             </button>
           </div>
         </div>

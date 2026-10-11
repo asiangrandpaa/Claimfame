@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LuArrowLeft } from "react-icons/lu";
+import { ClaimWaiter } from "@/components/ClaimWaiter";
 import { Logo } from "@/components/Logo";
 import { ShareCard } from "@/components/ShareCard";
 import { getRankedListing } from "@/lib/data";
@@ -27,7 +28,10 @@ export default function SuccessPage({ searchParams }: PageProps<"/success">) {
 }
 
 async function SuccessContent({ searchParams }: Pick<PageProps<"/success">, "searchParams">) {
-  const { listing: listingParam } = await searchParams;
+  const { listing: listingParam, claim: claimParam } = await searchParams;
+  // Coming back from checkout: wait for the payment to confirm, then this page reloads with ?listing=.
+  if (typeof claimParam === "string" && !listingParam) return <ClaimWaiter claimId={claimParam} />;
+
   const id = typeof listingParam === "string" ? listingParam : "";
   const listing = id ? await getRankedListing(id) : null;
 

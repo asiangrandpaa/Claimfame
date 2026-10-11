@@ -43,3 +43,4 @@ preview-*.png
 
 # local tooling
 .claude/
+!.env.example

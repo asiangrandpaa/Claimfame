@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   LuArrowRight,
@@ -11,19 +10,19 @@ import {
   LuCrown,
   LuLink2,
 } from "react-icons/lu";
+import { paymentBoards, rankBoard, type Ranked, selfOn } from "@/lib/boards";
 import { dollars, timeAgo } from "@/lib/format";
 import { NICHES, shortNiche } from "@/lib/niches";
 import { avatarUrl, parseProfile, PLATFORM_LABEL, PLATFORMS, validateHandle } from "@/lib/platforms";
 import {
   type BoardCheck,
-  chargeAllowed,
   type Entry,
+  chargeAllowed,
   MIN_NEW,
   minTotal,
   priceForRank,
   rankFor,
   snapTotal,
-  sortEntries,
   TOP_PREMIUM,
 } from "@/lib/rank";
 import type { BoardKey, Listing, Platform } from "@/lib/types";
@@ -35,29 +34,6 @@ import { PlatformIcon } from "./PlatformIcon";
 import { StepButton } from "./Stepper";
 
 const PAGE_SIZE = 50;
-
-type Ranked = Listing & { rank: number; total: number };
-
-function rankBoard(listings: Listing[], key: BoardKey): Ranked[] {
-  const rows = listings
-    .map((l) => ({ ...l, total: Math.round((key === "all" ? l.total_cents : l.today_cents) / 100) }))
-    .filter((l) => l.total > 0);
-  return sortEntries(rows).map((l, i) => ({ ...l, rank: i + 1 }));
-}
-
-function selfOn(board: Ranked[], existing?: Listing): Entry | undefined {
-  if (!existing) return undefined;
-  return {
-    id: existing.id,
-    total: board.find((r) => r.id === existing.id)?.total ?? 0,
-    created_at: existing.created_at,
-  };
-}
-
-function boardCheck(listings: Listing[], key: BoardKey, existing?: Listing): BoardCheck {
-  const sorted = rankBoard(listings, key);
-  return { sorted, self: selfOn(sorted, existing) };
-}
 
 export function Board({ listings }: { listings: Listing[] }) {
   const [tab, setTab] = useState<BoardKey>("all");
@@ -77,7 +53,6 @@ export function Board({ listings }: { listings: Listing[] }) {
   const claimCardRef = useRef<HTMLDivElement>(null);
   const [flash, setFlash] = useState(false);
   const chipsRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
 
   // Relative times are computed after mount so the server render stays static.
   const [now, setNow] = useState<number | null>(null);
@@ -123,14 +98,7 @@ export function Board({ listings }: { listings: Listing[] }) {
   // A payment counts toward the overall and niche boards, all-time and today. The $5
   // rule for taking #1 must hold on all of them, not just the one being viewed.
   const active: BoardCheck = { sorted: entries, self };
-  const payNiche = existing?.niche ?? (niche || null);
-  const nicheListings = payNiche ? listings.filter((l) => l.niche === payNiche) : [];
-  const boards: BoardCheck[] = [
-    active,
-    boardCheck(listings, "all", existing),
-    boardCheck(listings, "today", existing),
-    ...(payNiche ? [boardCheck(nicheListings, "all", existing), boardCheck(nicheListings, "today", existing)] : []),
-  ];
+  const boards: BoardCheck[] = [active, ...paymentBoards(listings, existing, existing?.niche ?? (niche || null))];
 
   const normalize = (value: number) =>
     snapTotal(active, boards, value, 1) ?? snapTotal(active, boards, value, -1) ?? minTotal(self);
@@ -207,14 +175,27 @@ export function Board({ listings }: { listings: Listing[] }) {
     });
   };
 
-  const onConfirm = () => {
-    setConfirm(null);
-    // Checkout isn't wired up yet; payments will redirect to /success once it is.
-    if (existing) {
-      router.push(`/success?listing=${existing.id}`);
-      return;
+  /** Ask the server to validate the claim and open hosted checkout. Returns an error message, or redirects. */
+  const onConfirm = async (): Promise<string | null> => {
+    if (!parsed.ok) return "Paste a profile link first.";
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          platform: parsed.platform,
+          handle: parsed.handle,
+          niche: existing?.niche ?? niche,
+          charge,
+        }),
+      });
+      const body = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !body.url) return body.error ?? "Couldn't start checkout. Try again.";
+      window.location.assign(body.url);
+      return null;
+    } catch {
+      return "Couldn't reach the server. Check your connection and try again.";
     }
-    setNotice(`Preview only: checkout isn't live yet. You'd pay ${dollars(charge)} and take #${targetRank}.`);
   };
 
   const selectNiche = (n: string) => {

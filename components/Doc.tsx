@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { LuAsterisk } from "react-icons/lu";
-import { getListings } from "@/lib/data";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 
 /** Shared layout for text pages: Rules, Terms, Privacy, Refunds, Contact, Remove. */
-export async function DocPage({
+export function DocPage({
   eyebrow,
   title,
   intro,
@@ -18,12 +17,9 @@ export async function DocPage({
   updated?: string;
   children: React.ReactNode;
 }) {
-  const listings = await getListings();
-  const spentTodayCents = listings.reduce((s, l) => s + l.today_cents, 0);
-
   return (
     <>
-      <Header spentTodayCents={spentTodayCents} />
+      <Header />
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <article className="mx-auto max-w-2xl pt-12 pb-4 text-[15px] leading-relaxed text-muted sm:text-base">
           <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-muted">

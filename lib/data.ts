@@ -1,22 +1,77 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { sortEntries } from "./rank";
 import { SEED_EVENTS, SEED_LISTINGS } from "./seed";
-import type { Listing, TickerEvent } from "./types";
+import { supabaseAdmin } from "./supabase";
+import type { Listing, Platform, TickerEvent } from "./types";
 
-// Step 1: seed data. Step 2 swaps these for Supabase queries.
+/** Cache tag for everything the board shows; the payment webhook expires it. */
+export const BOARD_TAG = "board";
+
+type ListingRow = Omit<Listing, "today_cents" | "platform"> & {
+  platform: Platform;
+  today_cents: number;
+  today_date: string;
+};
+
+const utcToday = () => new Date().toISOString().slice(0, 10);
 
 export async function getListings(): Promise<Listing[]> {
-  return SEED_LISTINGS;
+  "use cache";
+  cacheTag(BOARD_TAG);
+  cacheLife({ stale: 10, revalidate: 15, expire: 300 });
+
+  const db = supabaseAdmin();
+  if (!db) return SEED_LISTINGS; // No database configured: local preview with demo data.
+
+  const { data, error } = await db
+    .from("listings")
+    .select("id, platform, handle, profile_url, avatar_url, niche, total_cents, today_cents, today_date, created_at")
+    .eq("hidden", false)
+    .gt("total_cents", 0)
+    .order("total_cents", { ascending: false })
+    .limit(2000);
+  if (error) throw new Error(`Loading listings failed: ${error.message}`);
+
+  const today = utcToday();
+  return (data as ListingRow[]).map(({ today_date, ...l }) => ({
+    ...l,
+    total_cents: Number(l.total_cents),
+    today_cents: today_date === today ? Number(l.today_cents) : 0,
+  }));
 }
 
 export async function getRecentEvents(): Promise<TickerEvent[]> {
-  return SEED_EVENTS;
+  "use cache";
+  cacheTag(BOARD_TAG);
+  cacheLife({ stale: 10, revalidate: 15, expire: 300 });
+
+  const db = supabaseAdmin();
+  if (!db) return SEED_EVENTS;
+
+  const { data, error } = await db
+    .from("payments")
+    .select("id, amount_cents, rank_after, created_at, listings!inner(handle, hidden)")
+    .eq("status", "succeeded")
+    .eq("listings.hidden", false)
+    .order("created_at", { ascending: false })
+    .limit(12);
+  if (error) throw new Error(`Loading activity failed: ${error.message}`);
+
+  return (data ?? []).map((p) => {
+    const listing = Array.isArray(p.listings) ? p.listings[0] : p.listings;
+    return {
+      id: p.id,
+      handle: listing?.handle ?? "",
+      rank: p.rank_after ?? 0,
+      amount_cents: Number(p.amount_cents),
+      created_at: p.created_at,
+    };
+  });
 }
 
 /** A listing plus its all-time rank overall and within its niche, or null if it doesn't exist. */
-export async function getRankedListing(
-  id: string,
-): Promise<(Listing & { rank: number; nicheRank: number }) | null> {
+export async function getRankedListing(id: string): Promise<(Listing & { rank: number; nicheRank: number }) | null> {
   const listings = await getListings();
   const sorted = sortEntries(listings.map((l) => ({ ...l, total: l.total_cents })));
   const index = sorted.findIndex((l) => l.id === id);
