@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { A, DocPage, List, Section } from "@/components/Doc";
-import { NICHES } from "@/lib/niches";
+import { BUSINESS_CATEGORIES, CREATOR_NICHES } from "@/lib/niches";
 import { MAX_CHARGE, MIN_NEW, TOP_PREMIUM } from "@/lib/rank";
 
 export const metadata: Metadata = { title: "Rules · claimfame.lol" };
@@ -14,8 +14,8 @@ export default function RulesPage() {
       title="Rules"
       intro={
         <p>
-          claimfame is a public leaderboard for creators. No algorithm, no follower counts, no ads. You pay to stand
-          above everyone else. Rank is what&apos;s been paid, nothing else.
+          claimfame is a public leaderboard for creators and businesses. No algorithm, no follower counts, no ads. You
+          pay to stand above everyone else. Rank is what&apos;s been paid, nothing else.
         </p>
       }
     >
@@ -62,28 +62,40 @@ export default function RulesPage() {
 
       <Section title="What you can list">
         <List>
-          <li>One Instagram, YouTube, TikTok or X profile per listing. Same platform and handle means same listing.</li>
           <li>
-            Chat and invite links are not allowed: Telegram, WhatsApp, Discord, and similar. The board is for creator
-            profiles, not group chats.
+            A creator profile (Instagram, YouTube, TikTok or X) or a business: any product, app, or website. Same
+            profile or same site means same listing.
           </li>
-          <li>Profiles with sexual or adult content are not allowed.</li>
-          <li>Link shorteners and other websites are not allowed. Query parameters are stripped from links.</li>
+          <li>
+            On sites that host many products, like GitHub, the App Store, or Product Hunt, each product is its own
+            listing.
+          </li>
+          <li>
+            Chat and invite links are not allowed: Telegram, WhatsApp, Discord, and similar. The board is for profiles
+            and products, not group chats.
+          </li>
+          <li>Sexual or adult content, gambling, and anything illegal are not allowed.</li>
+          <li>Link shorteners are not allowed. Query parameters and tracking codes are stripped from links.</li>
         </List>
       </Section>
 
-      <Section title="Niches">
+      <Section title="Categories">
         <p className="mt-4">
-          Every niche has its own ranking, starting at #1, using the same totals as the main board. Taking #1 in a niche
-          costs at least ${TOP_PREMIUM} more than that niche&apos;s current #1. Whoever lists a creator first picks one
-          of {NICHES.length} niches: {NICHES.join(", ")}. Wrong niche? <A href="/contact">Contact us</A> and we&apos;ll
-          fix it.
+          Every category has its own ranking, starting at #1, using the same totals as the main board. Taking #1 in a
+          category costs at least ${TOP_PREMIUM} more than that category&apos;s current #1. Whoever lists something
+          first picks its category. Wrong category? <A href="/contact">Contact us</A> and we&apos;ll fix it.
+        </p>
+        <p className="mt-4">
+          <b className="text-text">Creators:</b> {CREATOR_NICHES.join(", ")}.
+        </p>
+        <p className="mt-4">
+          <b className="text-text">Businesses:</b> {BUSINESS_CATEGORIES.join(", ")}.
         </p>
       </Section>
 
       <Section title="After you pay">
         <List>
-          <li>The listing is public. Tapping it opens the creator&apos;s profile.</li>
+          <li>The listing is public. Tapping it opens the creator&apos;s profile or the business&apos;s website.</li>
           <li>
             A completed payment is what claims the rank. Payments are final; see the{" "}
             <A href="/refunds">Refund Policy</A> for the exceptions.

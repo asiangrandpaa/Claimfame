@@ -40,25 +40,87 @@ const ROWS: Row[] = [
 
 const BASE = Date.UTC(2026, 8, 1);
 
-export const SEED_LISTINGS: Listing[] = ROWS.map(([handle, platform, niche, total, today, avatar], i) => ({
-  id: `seed-${i + 1}`,
-  platform,
-  handle,
-  profile_url: profileUrl(platform, handle),
-  avatar_url: avatar === null ? null : `https://i.pravatar.cc/240?img=${avatar}`,
-  niche,
-  total_cents: total * 100,
-  today_cents: today * 100,
-  created_at: new Date(BASE + i * 3_600_000 * 7).toISOString(),
-}));
+// Fictional businesses on reserved .example domains, so nothing here points at a real site.
+type BizRow = [key: string, title: string, description: string, niche: string, total: number, today: number];
+const BUSINESSES: BizRow[] = [
+  [
+    "shipfast.example",
+    "ShipFast",
+    "Launch your SaaS in a weekend with auth, payments and emails ready.",
+    "Developer Tools",
+    1500,
+    60,
+  ],
+  [
+    "rankrocket.example",
+    "RankRocket",
+    "Get cited by ChatGPT and Perplexity with AI-first SEO.",
+    "SEO & AI Visibility",
+    890,
+    0,
+  ],
+  [
+    "clipforge.example",
+    "ClipForge AI",
+    "Turn long videos into viral shorts automatically.",
+    "AI Media Generation",
+    540,
+    40,
+  ],
+  [
+    "inboxzero.example",
+    "InboxZero",
+    "An email client that triages your inbox for you.",
+    "Productivity & Personal Tools",
+    260,
+    0,
+  ],
+  [
+    "leadhunt.example",
+    "LeadHunt",
+    "Find verified B2B leads and send cold email at scale.",
+    "Sales & Lead Generation",
+    120,
+    15,
+  ],
+];
+
+export const SEED_LISTINGS: Listing[] = [
+  ...ROWS.map(([handle, platform, niche, total, today, avatar], i) => ({
+    id: `seed-${i + 1}`,
+    platform,
+    handle,
+    profile_url: profileUrl(platform, handle),
+    avatar_url: avatar === null ? null : `https://i.pravatar.cc/240?img=${avatar}`,
+    niche,
+    title: null,
+    description: null,
+    total_cents: total * 100,
+    today_cents: today * 100,
+    created_at: new Date(BASE + i * 3_600_000 * 7).toISOString(),
+  })),
+  ...BUSINESSES.map(([key, title, description, niche, total, today], i) => ({
+    id: `seed-b${i + 1}`,
+    platform: "website" as const,
+    handle: key,
+    profile_url: profileUrl("website", key),
+    avatar_url: null,
+    niche,
+    title,
+    description,
+    total_cents: total * 100,
+    today_cents: today * 100,
+    created_at: new Date(BASE + i * 3_600_000 * 11).toISOString(),
+  })),
+];
 
 export const SEED_EVENTS: TickerEvent[] = [
-  { id: "e1", handle: "moneywithmeera", rank: 3, amount_cents: 21000 },
-  { id: "e2", handle: "gymrat.dev", rank: 27, amount_cents: 2100 },
-  { id: "e3", handle: "fitwithraj", rank: 1, amount_cents: 12000 },
-  { id: "e4", handle: "streetfoodsid", rank: 6, amount_cents: 7500 },
-  { id: "e5", handle: "clutchgod.ark", rank: 10, amount_cents: 5500 },
-  { id: "e6", handle: "chefnikhil", rank: 16, amount_cents: 4000 },
-  { id: "e7", handle: "thenomadkabir", rank: 4, amount_cents: 4500 },
-  { id: "e8", handle: "rohanreacts", rank: 29, amount_cents: 1100 },
+  { id: "e1", label: "@moneywithmeera", rank: 3, amount_cents: 21000 },
+  { id: "e2", label: "@gymrat.dev", rank: 27, amount_cents: 2100 },
+  { id: "e3", label: "@fitwithraj", rank: 1, amount_cents: 12000 },
+  { id: "e4", label: "@streetfoodsid", rank: 6, amount_cents: 7500 },
+  { id: "e5", label: "@clutchgod.ark", rank: 10, amount_cents: 5500 },
+  { id: "e6", label: "@chefnikhil", rank: 16, amount_cents: 4000 },
+  { id: "e7", label: "@thenomadkabir", rank: 4, amount_cents: 4500 },
+  { id: "e8", label: "@rohanreacts", rank: 29, amount_cents: 1100 },
 ].map((e, i) => ({ ...e, created_at: new Date(BASE + i * 60_000).toISOString() }));

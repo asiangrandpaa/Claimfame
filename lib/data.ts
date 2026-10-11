@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { listingName } from "./platforms";
 import { sortEntries } from "./rank";
 import { SEED_EVENTS, SEED_LISTINGS } from "./seed";
 import { supabaseAdmin } from "./supabase";
@@ -26,7 +27,9 @@ export async function getListings(): Promise<Listing[]> {
 
   const { data, error } = await db
     .from("listings")
-    .select("id, platform, handle, profile_url, avatar_url, niche, total_cents, today_cents, today_date, created_at")
+    .select(
+      "id, platform, handle, profile_url, avatar_url, niche, title, description, total_cents, today_cents, today_date, created_at",
+    )
     .eq("hidden", false)
     .gt("total_cents", 0)
     .order("total_cents", { ascending: false })
@@ -55,7 +58,7 @@ export async function getRecentEvents(): Promise<TickerEvent[]> {
 
   const { data, error } = await db
     .from("payments")
-    .select("id, amount_cents, rank_after, created_at, listings!inner(handle, hidden)")
+    .select("id, amount_cents, rank_after, created_at, listings!inner(platform, handle, title, hidden)")
     .eq("status", "succeeded")
     .eq("listings.hidden", false)
     .order("created_at", { ascending: false })
@@ -69,7 +72,7 @@ export async function getRecentEvents(): Promise<TickerEvent[]> {
     const listing = Array.isArray(p.listings) ? p.listings[0] : p.listings;
     return {
       id: p.id,
-      handle: listing?.handle ?? "",
+      label: listing ? listingName(listing as { platform: Platform; handle: string; title: string | null }) : "",
       rank: p.rank_after ?? 0,
       amount_cents: Number(p.amount_cents),
       created_at: p.created_at,

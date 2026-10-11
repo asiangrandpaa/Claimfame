@@ -23,13 +23,13 @@ export default function TermsPage() {
     >
       <Section title="What the site is">
         <P>
-          {SITE.name} is a public leaderboard of social media creators. Anyone can pay to place a creator on the board
-          or move them up. A creator&apos;s rank is decided only by the total amount paid for them, as described in the{" "}
+          {SITE.name} is a public leaderboard of creators and businesses. Anyone can pay to place a listing on the board
+          or move it up. A listing&apos;s rank is decided only by the total amount paid for it, as described in the{" "}
           <A href="/rules">Rules</A>, which are part of these terms.
         </P>
         <P>
           The site is for entertainment. A listing is not an endorsement, a ranking of quality, or a statement about the
-          creator. We are not affiliated with Instagram, YouTube, TikTok, X, or any creator listed.
+          creator or business. We are not affiliated with Instagram, YouTube, TikTok, X, or anyone listed.
         </P>
       </Section>
 
@@ -58,16 +58,19 @@ export default function TermsPage() {
       <Section title="Listings">
         <List>
           <li>
-            Only public Instagram, YouTube, TikTok, or X profiles can be listed. We show the profile&apos;s handle,
-            link, and public profile photo, plus the niche picked by whoever listed it first.
+            Public Instagram, YouTube, TikTok, or X profiles, and public websites, can be listed. We show the
+            profile&apos;s handle and photo, or the website&apos;s name, description, and logo as published on the site,
+            plus the category picked by whoever listed it first.
           </li>
           <li>
-            You can list any public creator, including yourself. You must not use the site to harass, impersonate, or
-            target anyone, or to list profiles with sexual, hateful, or illegal content, or profiles of minors.
+            You can list any public creator or business, including your own. You must not use the site to harass,
+            impersonate, or target anyone, or to list profiles with sexual, hateful, or illegal content, or profiles of
+            minors.
           </li>
           <li>
-            We may hide or remove any listing at any time, including at the creator&apos;s request, without refunding
-            payments made for it. Creators can request removal on the <A href="/remove">removal page</A>.
+            We may hide or remove any listing at any time, including at the request of the creator or business owner,
+            without refunding payments made for it. Creators can request removal on the{" "}
+            <A href="/remove">removal page</A>.
           </li>
         </List>
       </Section>

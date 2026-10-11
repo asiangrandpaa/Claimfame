@@ -6,7 +6,7 @@ export function Ticker({ events }: { events: TickerEvent[] }) {
   const items = events.map((e) => (
     <span key={e.id} className="mr-9 inline-flex items-center gap-1.5 whitespace-nowrap">
       <span className="h-[3px] w-[3px] rounded-full bg-faint" aria-hidden />
-      <b className="font-medium text-text/85">@{e.handle}</b>
+      <b className="font-medium text-text/85">{e.label}</b>
       just took <span className="text-accent">#{e.rank}</span> for {fromCents(e.amount_cents)}
       {e.rank === 1 ? (
         <LuCrown className="h-3.5 w-3.5 text-accent" aria-hidden />

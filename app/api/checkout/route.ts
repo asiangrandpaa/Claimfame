@@ -1,10 +1,11 @@
 import { paymentBoards } from "@/lib/boards";
 import { getListings } from "@/lib/data";
-import { isNiche } from "@/lib/niches";
+import { isNicheFor } from "@/lib/niches";
 import { activeProvider } from "@/lib/payments";
-import { avatarUrl, PLATFORMS, profileUrl, validateHandle } from "@/lib/platforms";
+import { ALL_PLATFORMS, avatarUrl, kindOf, profileUrl, validateHandle } from "@/lib/platforms";
 import { chargeAllowed, MAX_CHARGE, MIN_NEW, MIN_RAISE, TOP_PREMIUM } from "@/lib/rank";
 import { SITE } from "@/lib/site";
+import { fetchSiteInfo } from "@/lib/siteinfo";
 import { supabaseAdmin } from "@/lib/supabase";
 import type { Platform } from "@/lib/types";
 
@@ -25,8 +26,8 @@ export async function POST(req: Request) {
     return fail("Invalid request.");
   }
 
-  if (typeof body.platform !== "string" || !PLATFORMS.includes(body.platform as Platform)) {
-    return fail("Pick Instagram, YouTube, TikTok or X.");
+  if (typeof body.platform !== "string" || !ALL_PLATFORMS.includes(body.platform as Platform)) {
+    return fail("Paste an Instagram, YouTube, TikTok, X or website link.");
   }
   const parsed = validateHandle(body.platform as Platform, String(body.handle ?? ""));
   if (!parsed.ok) return fail(parsed.needsPlatform ? "Pick a platform." : parsed.error);
@@ -36,8 +37,9 @@ export async function POST(req: Request) {
 
   const listings = await getListings();
   const existing = listings.find((l) => l.platform === parsed.platform && l.handle === parsed.handle);
-  const niche = existing?.niche ?? (typeof body.niche === "string" && isNiche(body.niche) ? body.niche : null);
-  if (!niche) return fail("Choose a niche.");
+  const kind = kindOf(parsed.platform);
+  const niche = existing?.niche ?? (typeof body.niche === "string" && isNicheFor(kind, body.niche) ? body.niche : null);
+  if (!niche) return fail(kind === "business" ? "Choose a category." : "Choose a niche.");
 
   if (charge < (existing ? MIN_RAISE : MIN_NEW)) {
     return fail(existing ? "Add at least $1." : `Pay at least $${MIN_NEW} to claim a spot.`);
@@ -49,9 +51,17 @@ export async function POST(req: Request) {
     );
   }
 
+  // New businesses: read the site's name and one-line description for the board.
+  const site =
+    parsed.platform === "website" && !existing
+      ? await fetchSiteInfo(profileUrl(parsed.platform, parsed.handle), { product: parsed.handle.includes("/") })
+      : { title: null, description: null };
+
   const { data: claim, error } = await db
     .from("claims")
     .insert({
+      title: site.title,
+      description: site.description,
       platform: parsed.platform,
       handle: parsed.handle,
       niche,

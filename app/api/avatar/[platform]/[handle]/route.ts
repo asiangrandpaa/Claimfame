@@ -1,13 +1,13 @@
 import { fetchAvatar } from "@/lib/avatars";
-import { PLATFORMS, validateHandle } from "@/lib/platforms";
+import { ALL_PLATFORMS, validateHandle } from "@/lib/platforms";
 import type { Platform } from "@/lib/types";
 
-// Proxies creator profile photos so the browser never depends on expiring source URLs
+// Proxies creator profile photos and business logos so the browser never depends on expiring source URLs
 // or per-visitor rate limits. The CDN keeps each photo for a week.
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/avatar/[platform]/[handle]">) {
   const { platform, handle } = await ctx.params;
-  if (!PLATFORMS.includes(platform as Platform)) return new Response("Not found", { status: 404 });
+  if (!ALL_PLATFORMS.includes(platform as Platform)) return new Response("Not found", { status: 404 });
   const parsed = validateHandle(platform as Platform, handle);
   if (!parsed.ok) return new Response("Not found", { status: 404 });
 

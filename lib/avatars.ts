@@ -27,12 +27,21 @@ async function instagramPhotoUrl(handle: string): Promise<string | null> {
   }
 }
 
-/** Fetch a creator's current profile photo, or null if there isn't one we can get. */
+/** Logo for a website listing: GitHub owner avatars, otherwise the site's own icon via Google's favicon service. */
+function websiteLogoUrl(key: string): string {
+  const [host, ...path] = key.split("/");
+  if (host === "github.com" && path[0]) return `https://github.com/${encodeURIComponent(path[0])}.png?size=128`;
+  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`;
+}
+
+/** Fetch a listing's current photo or logo, or null if there isn't one we can get. */
 export async function fetchAvatar(platform: Platform, handle: string): Promise<AvatarImage | null> {
   const src =
     platform === "instagram"
       ? await instagramPhotoUrl(handle)
-      : `https://unavatar.io/${platform}/${encodeURIComponent(handle)}?fallback=false`;
+      : platform === "website"
+        ? websiteLogoUrl(handle)
+        : `https://unavatar.io/${platform}/${encodeURIComponent(handle)}?fallback=false`;
   if (!src) return null;
   try {
     const res = await fetch(src, { signal: AbortSignal.timeout(5000) });
@@ -40,7 +49,8 @@ export async function fetchAvatar(platform: Platform, handle: string): Promise<A
     if (!res.ok || !type.startsWith("image/") || type.includes("svg")) return null;
     const bytes = await res.arrayBuffer();
     if (bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) return null;
-    return { bytes, type, small: platform === "instagram" };
+    // Instagram photos and site icons are small (100–128px); the share card shows them smaller.
+    return { bytes, type, small: platform === "instagram" || platform === "website" };
   } catch {
     return null;
   }

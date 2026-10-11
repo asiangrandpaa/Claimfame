@@ -8,12 +8,32 @@ import {
   LuChevronRight,
   LuCircleAlert,
   LuCrown,
+  LuLayoutGrid,
   LuLink2,
+  LuStore,
+  LuUser,
 } from "react-icons/lu";
 import { paymentBoards, rankBoard, type Ranked, selfOn } from "@/lib/boards";
 import { dollars, timeAgo } from "@/lib/format";
-import { NICHES, shortNiche } from "@/lib/niches";
-import { avatarUrl, parseProfile, PLATFORM_LABEL, PLATFORMS, validateHandle } from "@/lib/platforms";
+import {
+  BUSINESS_CATEGORIES,
+  CREATOR_NICHES,
+  isNicheFor,
+  type ListingKind,
+  NICHES,
+  nichesFor,
+  shortNiche,
+} from "@/lib/niches";
+import {
+  avatarUrl,
+  displayHandle,
+  kindOf,
+  listingName,
+  parseProfile,
+  PLATFORM_LABEL,
+  PLATFORMS,
+  validateHandle,
+} from "@/lib/platforms";
 import {
   type BoardCheck,
   type Entry,
@@ -38,6 +58,7 @@ const PAGE_SIZE = 50;
 export function Board({ listings }: { listings: Listing[] }) {
   const [tab, setTab] = useState<BoardKey>("all");
   const [nicheFilter, setNicheFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<"all" | ListingKind>("all");
   const [visible, setVisible] = useState(PAGE_SIZE);
 
   const [input, setInput] = useState("");
@@ -74,10 +95,18 @@ export function Board({ listings }: { listings: Listing[] }) {
     ? listings.find((l) => l.platform === parsed.platform && l.handle === parsed.handle)
     : undefined;
 
-  // Each niche is its own leaderboard, ranked from #1. While an existing creator is
-  // in the claim box under a niche filter, show their niche's board.
+  // Creators and businesses pick from different category lists.
+  const kind: ListingKind | null = parsed.ok ? kindOf(parsed.platform) : null;
+  const claimNiche = existing?.niche ?? (niche && (!kind || isNicheFor(kind, niche)) ? niche : "");
+  const name = parsed.ok ? displayHandle(parsed.platform, parsed.handle) : "";
+
+  // Each niche is its own leaderboard, ranked from #1. While an existing listing is in the
+  // claim box under a filter, show its own type and niche board.
+  const type = existing && typeFilter !== "all" ? kindOf(existing.platform) : typeFilter;
   const scope = existing && nicheFilter !== "all" ? existing.niche : nicheFilter;
-  const inScope = scope === "all" ? listings : listings.filter((l) => l.niche === scope);
+  const ofType = type === "all" ? listings : listings.filter((l) => kindOf(l.platform) === type);
+  const inScope = scope === "all" ? ofType : ofType.filter((l) => l.niche === scope);
+  const chipNiches = type === "creator" ? CREATOR_NICHES : type === "business" ? BUSINESS_CATEGORIES : NICHES;
   const board = rankBoard(inScope, tab);
   const todayBoard = rankBoard(inScope, "today");
   const entries: Entry[] = board;
@@ -98,14 +127,14 @@ export function Board({ listings }: { listings: Listing[] }) {
   // A payment counts toward the overall and niche boards, all-time and today. The $5
   // rule for taking #1 must hold on all of them, not just the one being viewed.
   const active: BoardCheck = { sorted: entries, self };
-  const boards: BoardCheck[] = [active, ...paymentBoards(listings, existing, existing?.niche ?? (niche || null))];
+  const boards: BoardCheck[] = [active, ...paymentBoards(listings, existing, claimNiche || null)];
 
   const normalize = (value: number) =>
     snapTotal(active, boards, value, 1) ?? snapTotal(active, boards, value, -1) ?? minTotal(self);
   const target = normalize(amount ?? priceForRank(entries, 1, self));
   const targetRank = rankFor(entries, target, self);
   const charge = target - (self?.total ?? 0);
-  const ready = parsed.ok && (!!existing || !!niche);
+  const ready = parsed.ok && !!claimNiche;
 
   const step = (dir: 1 | -1, times: number) => {
     if (error?.field === "amount") setError(null);
@@ -138,16 +167,16 @@ export function Board({ listings }: { listings: Listing[] }) {
   };
 
   const onClaim = () => {
-    if (!input.trim()) return fail("link", "Paste a profile link or @handle to claim a spot.");
+    if (!input.trim()) return fail("link", "Paste a profile or website link to claim a spot.");
     if (!parsed.ok) {
       return fail("link", parsed.needsPlatform ? `Tap the platform @${parsed.handle} is on.` : parsed.error);
     }
-    if (!existing && !niche) return fail("niche", `Choose a niche for @${parsed.handle}.`);
+    if (!claimNiche) return fail("niche", `Choose a ${kind === "business" ? "category" : "niche"} for ${name}.`);
     // The amount controls already keep this valid; this mirrors the server's check.
     if (charge < (existing ? 1 : MIN_NEW)) {
       return fail(
         "amount",
-        existing ? `Add at least $1 to raise @${parsed.handle}.` : `Pay at least $${MIN_NEW} to claim a spot.`,
+        existing ? `Add at least $1 to raise ${name}.` : `Pay at least $${MIN_NEW} to claim a spot.`,
       );
     }
     if (!chargeAllowed(boards, charge)) {
@@ -162,13 +191,13 @@ export function Board({ listings }: { listings: Listing[] }) {
     const overall = boards[1];
     const showOverall = scope !== "all" || tab === "today";
     setConfirm({
-      handle: parsed.handle,
+      name: existing ? listingName(existing) : name,
       platform: parsed.platform,
       avatar: existing?.avatar_url ?? avatarUrl(parsed.platform, parsed.handle),
       rank: targetRank,
       boardLabel: [tab === "today" ? "Today" : "All-time", scope !== "all" ? scope : null].filter(Boolean).join(" · "),
       overallRank: showOverall ? rankFor(overall.sorted, (overall.self?.total ?? 0) + charge, overall.self) : null,
-      niche: existing?.niche ?? niche,
+      niche: claimNiche,
       total: target,
       charge,
       isNew: !existing,
@@ -177,7 +206,7 @@ export function Board({ listings }: { listings: Listing[] }) {
 
   /** Ask the server to validate the claim and open hosted checkout. Returns an error message, or redirects. */
   const onConfirm = async (): Promise<string | null> => {
-    if (!parsed.ok) return "Paste a profile link first.";
+    if (!parsed.ok) return "Paste a profile or website link first.";
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -185,7 +214,7 @@ export function Board({ listings }: { listings: Listing[] }) {
         body: JSON.stringify({
           platform: parsed.platform,
           handle: parsed.handle,
-          niche: existing?.niche ?? niche,
+          niche: claimNiche,
           charge,
         }),
       });
@@ -203,7 +232,14 @@ export function Board({ listings }: { listings: Listing[] }) {
     setNicheFilter(n);
     setVisible(PAGE_SIZE);
     setAmount(null);
-    if (n !== "all") setNiche(n);
+    if (n !== "all" && (!kind || isNicheFor(kind, n))) setNiche(n);
+  };
+
+  const switchType = (t: "all" | ListingKind) => {
+    setTypeFilter(t);
+    setVisible(PAGE_SIZE);
+    setAmount(null);
+    if (t !== "all" && nicheFilter !== "all" && !nichesFor(t).includes(nicheFilter)) setNicheFilter("all");
   };
 
   const switchTab = (t: BoardKey) => {
@@ -300,6 +336,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                   src={existing?.avatar_url ?? avatarUrl(parsed.platform, parsed.handle)}
                   handle={parsed.handle}
                   size={26}
+                  square={parsed.platform === "website"}
                 />
               ) : (
                 <LuLink2 className="h-4.5 w-4.5 shrink-0 text-faint" aria-hidden />
@@ -308,12 +345,12 @@ export function Board({ listings }: { listings: Listing[] }) {
                 ref={inputRef}
                 value={input}
                 onChange={(e) => onInput(e.target.value)}
-                placeholder="Paste a profile link or @handle"
+                placeholder="Paste a profile or website link"
                 inputMode="url"
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
-                aria-label="Profile link or @handle"
+                aria-label="Profile or website link"
                 className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-faint"
               />
               {input && (
@@ -333,25 +370,44 @@ export function Board({ listings }: { listings: Listing[] }) {
 
             <div className="relative sm:w-56">
               <select
-                value={existing ? existing.niche : niche}
+                value={claimNiche}
                 onChange={(e) => {
                   selectNiche(e.target.value);
                   setNotice(null);
                 }}
                 disabled={!!existing}
-                aria-label="Niche"
+                aria-label={kind === "business" ? "Category" : "Niche"}
                 className={`h-13 w-full appearance-none rounded-xl border bg-bg pr-10 pl-4 text-sm outline-none focus:border-accent/60 disabled:opacity-60 ${
                   error?.field === "niche" ? "border-[#c2654f]" : "border-[#363d2d]"
-                } ${(existing ? existing.niche : niche) ? "text-text" : "text-faint"}`}
+                } ${claimNiche ? "text-text" : "text-faint"}`}
               >
                 <option value="" disabled>
-                  Choose a niche
+                  {kind === "business" ? "Choose a category" : "Choose a niche"}
                 </option>
-                {NICHES.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
+                {kind ? (
+                  nichesFor(kind).map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))
+                ) : (
+                  <>
+                    <optgroup label="Creators">
+                      {CREATOR_NICHES.map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Businesses">
+                      {BUSINESS_CATEGORIES.map((n) => (
+                        <option key={`b-${n}`} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </>
+                )}
               </select>
               <LuChevronDown className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-muted" />
             </div>
@@ -371,17 +427,17 @@ export function Board({ listings }: { listings: Listing[] }) {
           <div className="mt-3 min-h-5 px-1 text-[13px] text-muted">
             {!input.trim() && !notice && (
               <p className="flex items-center gap-2.5 text-faint">
-                {PLATFORMS.map((p) => (
+                {[...PLATFORMS, "website" as const].map((p) => (
                   <PlatformIcon key={p} platform={p} className="h-3.5 w-3.5" />
                 ))}
-                <span>Instagram, YouTube, TikTok or X</span>
+                <span>Instagram, YouTube, TikTok, X or any website</span>
               </p>
             )}
 
             {parsed.ok && (
               <p className="flex flex-wrap items-center gap-x-1.5">
                 <PlatformIcon platform={parsed.platform} className="h-3.5 w-3.5 text-text" />
-                <span className="font-medium text-text">@{parsed.handle}</span>
+                <span className="font-medium text-text">{existing ? listingName(existing) : name}</span>
                 {existingOnBoard ? (
                   <span>
                     is #{existingOnBoard.rank} with {dollars(existingOnBoard.total)}. New total {dollars(target)}, you
@@ -484,14 +540,39 @@ export function Board({ listings }: { listings: Listing[] }) {
           </div>
         </div>
 
+        {/* Creators / businesses */}
+        <div className="mt-5 flex gap-1.5" role="group" aria-label="Show">
+          {(
+            [
+              ["all", "All", LuLayoutGrid],
+              ["creator", "Creators", LuUser],
+              ["business", "Businesses", LuStore],
+            ] as const
+          ).map(([t, label, Icon]) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => switchType(t)}
+              aria-pressed={type === t}
+              className={`flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition ${
+                type === t
+                  ? "border-[#455735] bg-[#303b24] font-medium text-text"
+                  : "border-line text-muted hover:text-text"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden /> {label}
+            </button>
+          ))}
+        </div>
+
         {/* Niche chips */}
         <div
           ref={chipsRef}
-          className="no-scrollbar -mx-4 mt-5 overflow-x-auto border-y border-line px-4 py-3 sm:mx-0 sm:px-0"
+          className="no-scrollbar -mx-4 mt-3 overflow-x-auto border-y border-line px-4 py-3 sm:mx-0 sm:px-0"
           style={{ maskImage: "linear-gradient(90deg, #000 calc(100% - 28px), transparent)" }}
         >
           <div className="flex w-max gap-1.5">
-            {(["all", ...NICHES] as const).map((n) => (
+            {["all", ...chipNiches].map((n) => (
               <button
                 key={n}
                 type="button"
@@ -562,8 +643,8 @@ export function Board({ listings }: { listings: Listing[] }) {
                   {todayBoard.slice(0, 5).map((r) => (
                     <li key={r.id} className="flex items-center gap-2.5 text-sm">
                       <span className="num w-5 font-display text-xs text-faint">{String(r.rank).padStart(2, "0")}</span>
-                      <Avatar src={r.avatar_url} handle={r.handle} size={28} />
-                      <span className="min-w-0 flex-1 truncate">@{r.handle}</span>
+                      <Avatar src={r.avatar_url} handle={r.handle} size={28} square={r.platform === "website"} />
+                      <span className="min-w-0 flex-1 truncate">{listingName(r)}</span>
                       <span className="num font-display font-medium text-accent">{dollars(r.total)}</span>
                     </li>
                   ))}
@@ -613,6 +694,7 @@ function Row({
   const first = row.rank === 1;
   const open = () => window.open(row.profile_url, "_blank", "noopener,noreferrer");
   const domain = row.profile_url.replace(/^https:\/\//, "");
+  const business = row.platform === "website";
   const size = first ? 52 : top ? 50 : 44;
   const claim = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -655,8 +737,10 @@ function Row({
       </span>
 
       <span className="relative shrink-0">
-        <span className={`block rounded-full ${first ? "border-2 border-accent bg-[#1e2e14] p-[3px]" : ""}`}>
-          <Avatar src={row.avatar_url} handle={row.handle} size={size} />
+        <span
+          className={`block ${business ? "rounded-[14px]" : "rounded-full"} ${first ? "border-2 border-accent bg-[#1e2e14] p-[3px]" : ""}`}
+        >
+          <Avatar src={row.avatar_url} handle={row.handle} size={size} square={business} />
         </span>
         <span
           className={`absolute -right-1 -bottom-0.5 grid h-5 w-5 place-items-center rounded-full border-2 ${
@@ -674,7 +758,7 @@ function Row({
               top ? "text-base sm:text-[17px]" : "text-[15px]"
             }`}
           >
-            @{row.handle}
+            {listingName(row)}
           </span>
           <span
             className={`num ml-auto shrink-0 font-display font-medium tracking-tight ${
@@ -684,6 +768,7 @@ function Row({
             {dollars(row.total)}
           </span>
         </div>
+        {business && row.description && <p className="mt-0.5 truncate text-[13px] text-muted">{row.description}</p>}
         <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-[#8f9e7f]">
           <NicheIcon niche={row.niche} className="h-3.5 w-3.5 shrink-0" />
           <span className="shrink-0">{shortNiche(row.niche)}</span>

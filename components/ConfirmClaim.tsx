@@ -9,7 +9,8 @@ import { Avatar } from "./Avatar";
 import { PlatformIcon } from "./PlatformIcon";
 
 export type ClaimSummary = {
-  handle: string;
+  /** "@handle" for creators, the name or domain for businesses. */
+  name: string;
   platform: Platform;
   avatar: string | null;
   rank: number;
@@ -94,10 +95,10 @@ export function ConfirmClaim({
 
           {/* Who */}
           <div className="mt-5 flex items-center gap-3">
-            <Avatar src={claim.avatar} handle={claim.handle} size={40} />
+            <Avatar src={claim.avatar} handle={claim.name} size={40} square={claim.platform === "website"} />
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 font-semibold">
-                <span className="truncate">@{claim.handle}</span>
+                <span className="truncate">{claim.name}</span>
                 <PlatformIcon platform={claim.platform} className="h-3.5 w-3.5 shrink-0 text-muted" />
               </p>
               <p className="truncate text-xs text-muted">

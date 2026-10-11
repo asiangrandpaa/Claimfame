@@ -6,6 +6,7 @@ import { ClaimWaiter } from "@/components/ClaimWaiter";
 import { Logo } from "@/components/Logo";
 import { ShareCard } from "@/components/ShareCard";
 import { getRankedListing } from "@/lib/data";
+import { listingName } from "@/lib/platforms";
 
 export const metadata: Metadata = { title: "You're on the board · claimfame.lol", robots: { index: false } };
 
@@ -49,7 +50,7 @@ async function SuccessContent({ searchParams }: Pick<PageProps<"/success">, "sea
       <div className="mt-8 w-full">
         <ShareCard
           cardUrl={`/api/card/${listing.id}`}
-          handle={listing.handle}
+          name={listingName(listing)}
           rank={listing.rank}
           nicheRank={listing.nicheRank}
           niche={listing.niche}

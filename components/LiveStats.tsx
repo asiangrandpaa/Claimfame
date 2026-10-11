@@ -19,7 +19,8 @@ export function LiveStats({ spentTodayCents }: { spentTodayCents: number | null 
       <span className="h-1.5 w-1.5 rounded-full bg-live shadow-[0_0_8px] shadow-live/40" aria-hidden />
       <b className="font-medium text-text">{online}</b> online
       <span className="text-faint">·</span>
-      <b className="font-medium text-text">{spentTodayCents === null ? "$—" : fromCents(spentTodayCents)}</b> spent today
+      <b className="font-medium text-text">{spentTodayCents === null ? "$—" : fromCents(spentTodayCents)}</b> spent
+      today
     </p>
   );
 }

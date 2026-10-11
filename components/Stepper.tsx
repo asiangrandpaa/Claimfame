@@ -58,7 +58,15 @@ export function StepButton({
       className={`grid shrink-0 select-none place-items-center rounded-full bg-accent/15 text-accent transition hover:bg-accent/25 active:scale-90 disabled:opacity-30 ${className ?? ""}`}
       style={{ touchAction: "manipulation" }}
     >
-      <svg viewBox="0 0 24 24" className="h-[50%] w-[50%]" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" aria-hidden>
+      <svg
+        viewBox="0 0 24 24"
+        className="h-[50%] w-[50%]"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={3}
+        strokeLinecap="round"
+        aria-hidden
+      >
         <path d="M5 12h14" />
         {dir === 1 && <path d="M12 5v14" />}
       </svg>

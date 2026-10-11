@@ -3,10 +3,10 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { fetchAvatar } from "@/lib/avatars";
 import { getRankedListing } from "@/lib/data";
-import { PLATFORM_LABEL } from "@/lib/platforms";
+import { listingName, PLATFORM_LABEL } from "@/lib/platforms";
 import type { Platform } from "@/lib/types";
 
-// 1080×1920 story card: avatar, @handle, niche rank (big), overall rank, site URL.
+// 1080×1920 story card: photo or logo, name, niche rank (big), overall rank, site URL.
 
 const LIME = "#d3fb65";
 const BG = "#11130f";
@@ -69,7 +69,11 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
       .replace(/[^a-z0-9]/gi, "")
       .charAt(0)
       .toUpperCase() || "?";
-  const handleSize = listing.handle.length > 18 ? 64 : listing.handle.length > 13 ? 76 : 88;
+  const name = listingName(listing);
+  const handleSize = name.length > 26 ? 54 : name.length > 18 ? 64 : name.length > 13 ? 76 : 88;
+  // Business logos are rounded squares; creator photos are circles.
+  const business = listing.platform === "website";
+  const radius = (size: number) => (business ? Math.round(size * 0.22) : 9999);
   const rankText = `#${listing.nicheRank}`;
   const rankSize = rankText.length > 4 ? 250 : rankText.length > 3 ? 300 : 340;
 
@@ -104,7 +108,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
             display: "flex",
             width: photo + 40,
             height: photo + 40,
-            borderRadius: 9999,
+            borderRadius: radius(photo + 40),
             border: `8px solid ${LIME}`,
             padding: 12,
             background: "#1e2e14",
@@ -116,7 +120,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
               src={avatar.src}
               width={photo}
               height={photo}
-              style={{ borderRadius: 9999, objectFit: "cover" }}
+              style={{ borderRadius: radius(photo), objectFit: "cover" }}
               alt=""
             />
           ) : (
@@ -125,7 +129,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
                 display: "flex",
                 width: photo,
                 height: photo,
-                borderRadius: 9999,
+                borderRadius: radius(photo),
                 background: "#2d3a22",
                 alignItems: "center",
                 justifyContent: "center",
@@ -158,11 +162,9 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
 
       {/* Handle + platform */}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 36 }}>
-        <div style={{ display: "flex", fontSize: handleSize, fontWeight: 700, letterSpacing: -3 }}>
-          @{listing.handle}
-        </div>
+        <div style={{ display: "flex", fontSize: handleSize, fontWeight: 700, letterSpacing: -3 }}>{name}</div>
         <div style={{ display: "flex", fontSize: 34, color: "#93988b", fontFamily: "Inter", marginTop: 10 }}>
-          on {PLATFORM_LABEL[listing.platform]}
+          {business ? listing.handle : `on ${PLATFORM_LABEL[listing.platform]}`}
         </div>
       </div>
 

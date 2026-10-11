@@ -4,12 +4,17 @@ import confetti from "canvas-confetti";
 import { useEffect, useState } from "react";
 import { LuDownload, LuShare } from "react-icons/lu";
 
-type Props = { cardUrl: string; handle: string; rank: number; nicheRank: number; niche: string; siteUrl: string };
+type Props = { cardUrl: string; name: string; rank: number; nicheRank: number; niche: string; siteUrl: string };
 
-export function ShareCard({ cardUrl, handle, rank, nicheRank, niche, siteUrl }: Props) {
+export function ShareCard({ cardUrl, name, rank, nicheRank, niche, siteUrl }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const filename = `claimfame-${handle}-rank-${nicheRank}.png`;
+  const slug =
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "listing";
+  const filename = `claimfame-${slug}-rank-${nicheRank}.png`;
 
   useEffect(() => {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -62,7 +67,7 @@ export function ShareCard({ cardUrl, handle, rank, nicheRank, niche, siteUrl }: 
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={cardUrl}
-        alt={`Share card: @${handle} is #${nicheRank} in ${niche} and #${rank} overall on claimfame.lol`}
+        alt={`Share card: ${name} is #${nicheRank} in ${niche} and #${rank} overall on claimfame.lol`}
         width={1080}
         height={1920}
         className="aspect-[9/16] w-full max-w-[300px] rounded-2xl border border-line bg-surface shadow-[0_24px_80px_-24px] shadow-accent/25"

@@ -10,13 +10,24 @@ function colorFor(handle: string) {
   return COLORS[h % COLORS.length];
 }
 
-export function Avatar({ src, handle, size }: { src: string | null; handle: string; size: number }) {
+export function Avatar({
+  src,
+  handle,
+  size,
+  square,
+}: {
+  src: string | null;
+  handle: string;
+  size: number;
+  /** Rounded square, for business logos. */
+  square?: boolean;
+}) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = src && failedSrc !== src;
 
   return (
     <div
-      className="relative shrink-0 overflow-hidden rounded-full"
+      className={`relative shrink-0 overflow-hidden ${square ? "rounded-[22%]" : "rounded-full"}`}
       style={{ width: size, height: size, background: colorFor(handle) }}
     >
       <span

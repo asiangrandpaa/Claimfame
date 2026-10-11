@@ -23,8 +23,10 @@ export function Footer({ revenueCents, creators }: { revenueCents?: number; crea
           </p>
           <LuAsterisk className="h-5 w-5 self-center text-accent/60" aria-hidden />
           <p className="flex items-baseline gap-2.5">
-            <span className="num font-display text-2xl font-medium tracking-tight">{creators.toLocaleString("en-US")}</span>
-            <span className="text-xs text-muted">creators on the board</span>
+            <span className="num font-display text-2xl font-medium tracking-tight">
+              {creators.toLocaleString("en-US")}
+            </span>
+            <span className="text-xs text-muted">listings on the board</span>
           </p>
         </div>
       )}
