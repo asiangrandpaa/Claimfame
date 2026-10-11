@@ -2,7 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LuArrowRight, LuAsterisk, LuChevronDown, LuChevronRight, LuCircleAlert, LuCrown, LuLink2 } from "react-icons/lu";
+import {
+  LuArrowRight,
+  LuAsterisk,
+  LuChevronDown,
+  LuChevronRight,
+  LuCircleAlert,
+  LuCrown,
+  LuLink2,
+} from "react-icons/lu";
 import { dollars, timeAgo } from "@/lib/format";
 import { NICHES, shortNiche } from "@/lib/niches";
 import { avatarUrl, parseProfile, PLATFORM_LABEL, PLATFORMS, validateHandle } from "@/lib/platforms";
@@ -20,6 +28,7 @@ import {
 } from "@/lib/rank";
 import type { BoardKey, Listing, Platform } from "@/lib/types";
 import { Avatar } from "./Avatar";
+import { type ClaimSummary, ConfirmClaim } from "./ConfirmClaim";
 import { Countdown } from "./Countdown";
 import { NicheIcon } from "./NicheIcon";
 import { PlatformIcon } from "./PlatformIcon";
@@ -38,7 +47,11 @@ function rankBoard(listings: Listing[], key: BoardKey): Ranked[] {
 
 function selfOn(board: Ranked[], existing?: Listing): Entry | undefined {
   if (!existing) return undefined;
-  return { id: existing.id, total: board.find((r) => r.id === existing.id)?.total ?? 0, created_at: existing.created_at };
+  return {
+    id: existing.id,
+    total: board.find((r) => r.id === existing.id)?.total ?? 0,
+    created_at: existing.created_at,
+  };
 }
 
 function boardCheck(listings: Listing[], key: BoardKey, existing?: Listing): BoardCheck {
@@ -56,6 +69,7 @@ export function Board({ listings }: { listings: Listing[] }) {
   const [niche, setNiche] = useState("");
   const [amount, setAmount] = useState<number | null>(null); // target total in dollars
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<ClaimSummary | null>(null);
   // Shown in the error box under the claim bar after pressing "Claim rank".
   const [error, setError] = useState<{ field: "link" | "niche" | "amount"; message: string } | null>(null);
 
@@ -163,18 +177,44 @@ export function Board({ listings }: { listings: Listing[] }) {
     if (!existing && !niche) return fail("niche", `Choose a niche for @${parsed.handle}.`);
     // The amount controls already keep this valid; this mirrors the server's check.
     if (charge < (existing ? 1 : MIN_NEW)) {
-      return fail("amount", existing ? `Add at least $1 to raise @${parsed.handle}.` : `Pay at least $${MIN_NEW} to claim a spot.`);
+      return fail(
+        "amount",
+        existing ? `Add at least $1 to raise @${parsed.handle}.` : `Pay at least $${MIN_NEW} to claim a spot.`,
+      );
     }
     if (!chargeAllowed(boards, charge)) {
-      return fail("amount", `Taking #1 costs at least $${TOP_PREMIUM} more than the current #1. Pick a different amount.`);
+      return fail(
+        "amount",
+        `Taking #1 costs at least $${TOP_PREMIUM} more than the current #1. Pick a different amount.`,
+      );
     }
     setError(null);
-    // Step 3 replaces this with Stripe Checkout, which redirects to /success after payment.
+
+    // Overall all-time rank, shown alongside niche / Today ranks.
+    const overall = boards[1];
+    const showOverall = scope !== "all" || tab === "today";
+    setConfirm({
+      handle: parsed.handle,
+      platform: parsed.platform,
+      avatar: existing?.avatar_url ?? avatarUrl(parsed.platform, parsed.handle),
+      rank: targetRank,
+      boardLabel: [tab === "today" ? "Today" : "All-time", scope !== "all" ? scope : null].filter(Boolean).join(" · "),
+      overallRank: showOverall ? rankFor(overall.sorted, (overall.self?.total ?? 0) + charge, overall.self) : null,
+      niche: existing?.niche ?? niche,
+      total: target,
+      charge,
+      isNew: !existing,
+    });
+  };
+
+  const onConfirm = () => {
+    setConfirm(null);
+    // Checkout isn't wired up yet; payments will redirect to /success once it is.
     if (existing) {
       router.push(`/success?listing=${existing.id}`);
       return;
     }
-    setNotice(`Preview only: checkout comes in step 3. You'd pay ${dollars(charge)} and take #${targetRank}.`);
+    setNotice(`Preview only: checkout isn't live yet. You'd pay ${dollars(charge)} and take #${targetRank}.`);
   };
 
   const selectNiche = (n: string) => {
@@ -237,7 +277,12 @@ export function Board({ listings }: { listings: Listing[] }) {
           )}
           <span className="mt-1 flex items-center justify-center gap-2.5 sm:gap-4">
             for
-            <StepButton dir={-1} onStep={step} disabled={target <= minTotal(self)} className="h-8 w-8 sm:h-11 sm:w-11" />
+            <StepButton
+              dir={-1}
+              onStep={step}
+              disabled={target <= minTotal(self)}
+              className="h-8 w-8 sm:h-11 sm:w-11"
+            />
             <span className="num text-accent">
               {dollars(target)}
               <span className="text-accent">.</span>
@@ -316,9 +361,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                 aria-label="Niche"
                 className={`h-13 w-full appearance-none rounded-xl border bg-bg pr-10 pl-4 text-sm outline-none focus:border-accent/60 disabled:opacity-60 ${
                   error?.field === "niche" ? "border-[#c2654f]" : "border-[#363d2d]"
-                } ${
-                  (existing ? existing.niche : niche) ? "text-text" : "text-faint"
-                }`}
+                } ${(existing ? existing.niche : niche) ? "text-text" : "text-faint"}`}
               >
                 <option value="" disabled>
                   Choose a niche
@@ -360,8 +403,8 @@ export function Board({ listings }: { listings: Listing[] }) {
                 <span className="font-medium text-text">@{parsed.handle}</span>
                 {existingOnBoard ? (
                   <span>
-                    is #{existingOnBoard.rank} with {dollars(existingOnBoard.total)}. New total {dollars(target)}, you pay{" "}
-                    <b className="font-semibold text-accent">{dollars(charge)}</b>.
+                    is #{existingOnBoard.rank} with {dollars(existingOnBoard.total)}. New total {dollars(target)}, you
+                    pay <b className="font-semibold text-accent">{dollars(charge)}</b>.
                   </span>
                 ) : existing ? (
                   <span>
@@ -493,9 +536,7 @@ export function Board({ listings }: { listings: Listing[] }) {
               <div className="rounded-2xl border border-dashed border-[#364829] bg-[#172010] px-6 py-14 text-center">
                 <LuCrown className="mx-auto h-7 w-7 text-accent" aria-hidden />
                 <p className="mt-3 font-display text-xl font-medium">
-                  {tab === "today"
-                    ? "Today's crown is up for grabs."
-                    : `No one in ${shortNiche(scope)} yet.`}
+                  {tab === "today" ? "Today's crown is up for grabs." : `No one in ${shortNiche(scope)} yet.`}
                 </p>
                 <p className="mt-1 text-sm text-muted">Be the first to claim it.</p>
               </div>
@@ -551,6 +592,8 @@ export function Board({ listings }: { listings: Listing[] }) {
           </aside>
         </div>
       </section>
+
+      <ConfirmClaim claim={confirm} onClose={() => setConfirm(null)} onConfirm={onConfirm} />
     </>
   );
 }
