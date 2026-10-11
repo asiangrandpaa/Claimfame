@@ -14,7 +14,7 @@ export const SITE = {
 };
 
 /**
- * Preview mode: shows a "demo data" banner and keeps search engines out.
+ * Preview mode: keeps search engines out (noindex + robots.txt).
  * It stays on until NEXT_PUBLIC_LAUNCHED=true is set, so a forgotten setting fails safe.
  */
 export const PREVIEW = process.env.NEXT_PUBLIC_LAUNCHED !== "true";
