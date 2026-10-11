@@ -37,16 +37,9 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-// Apply a saved light theme before first paint, so the page never flashes dark first.
-const THEME_SCRIPT = `try{if(localStorage.getItem("theme")==="light"){document.documentElement.dataset.theme="light";document.addEventListener("DOMContentLoaded",function(){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f7f8f2")})}}catch(e){}`;
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: the script below may set data-theme before React hydrates.
-    <html lang="en" className={`${inter.variable} ${space.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    <html lang="en" className={`${inter.variable} ${space.variable}`}>
       <body className="min-h-dvh">
         {children}
         <Analytics />

@@ -5,7 +5,6 @@ import { LuArrowRight } from "react-icons/lu";
 import { getListings, getRecentEvents } from "@/lib/data";
 import { LiveStats } from "./LiveStats";
 import { Logo } from "./Logo";
-import { ThemeToggle } from "./ThemeToggle";
 import { Ticker } from "./Ticker";
 
 // The logo row is static; the live strip (stats + ticker) streams in with fresh data.
@@ -21,7 +20,6 @@ export function Header() {
           <Link href="/rules" className="flex items-center gap-1.5 transition hover:text-accent-fg">
             Rules <LuArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
-          <ThemeToggle />
         </nav>
       </header>
 
