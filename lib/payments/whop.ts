@@ -28,7 +28,12 @@ export const whopProvider: PaymentProvider = {
 
     const res = await fetch(`${API()}/checkout_configurations`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        // Pin the API version this request shape was written against (newer versions rename company_id).
+        "Api-Version-Date": "2026-06-20",
+      },
       body: JSON.stringify({
         mode: "payment",
         currency: "usd",
