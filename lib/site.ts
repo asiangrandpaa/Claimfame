@@ -14,6 +14,15 @@ export const SITE = {
 };
 
 /**
+ * Browser-side Supabase access, used only for the live "online" count. Publishable keys are public by design;
+ * the database stays protected by row-level security.
+ */
+export const SUPABASE_PUBLIC = {
+  url: process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "https://eislsgyxnppcjaomofby.supabase.co",
+  key: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || "sb_publishable_vrNqA9MQFcl8zW-3AEjDDg_kH-P-4VL",
+};
+
+/**
  * Preview mode: keeps search engines out (noindex + robots.txt).
  * It stays on until NEXT_PUBLIC_LAUNCHED=true is set, so a forgotten setting fails safe.
  */

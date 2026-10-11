@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",
+    "@vercel/analytics": "^2.0.1",
     "@whop/sdk": "^2.4.0",
     "canvas-confetti": "^1.9.4",
     "dodopayments": "^2.54.2",

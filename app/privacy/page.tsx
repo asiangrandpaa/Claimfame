@@ -44,8 +44,10 @@ export default function PrivacyPage() {
 
       <Section title="If you just visit">
         <P>
-          We don&apos;t use analytics or advertising cookies. Our hosting provider keeps standard server logs (such as
-          IP address and browser type) for security and to keep the site running. If you send a removal request, we keep
+          We don&apos;t use advertising or tracking cookies. We count visits with Vercel Web Analytics, which uses no
+          cookies and doesn&apos;t identify you, and the &ldquo;online&rdquo; number counts open tabs without storing
+          anything. Our hosting provider keeps standard server logs (such as IP address and browser type) for security
+          and to keep the site running. If you send a removal request, we keep
           the details you give us so we can act on it.
         </P>
       </Section>
