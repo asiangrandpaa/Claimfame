@@ -748,7 +748,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                 aria-pressed={scope === n}
                 className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] whitespace-nowrap transition ${
                   scope === n
-                    ? "border-accent bg-accent font-semibold text-accent-ink"
+                    ? "border-chip-on bg-chip-on font-semibold text-chip-on-fg"
                     : "border-line text-muted hover:border-soft-line-hover hover:text-text"
                 }`}
               >

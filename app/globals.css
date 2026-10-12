@@ -44,6 +44,9 @@
   --danger-bg: #2a1813;
   --danger-field: #c2654f;
   --backdrop: #07090a;
+  /* Selected chip, matched to the "New" badge: dark olive with lime text. */
+  --chip-on: #384120;
+  --chip-on-fg: #dafd55;
   /* Claim card, after higgsfield.ai's plan cards: wine gradient, pink/magenta button, pink + blue badges. */
   --claim-wine: #6b2337;
   --claim-plum: #421e29;
@@ -72,6 +75,8 @@
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-accent-ink: var(--accent-ink);
+  --color-chip-on: var(--chip-on);
+  --color-chip-on-fg: var(--chip-on-fg);
   --color-claim-wine: var(--claim-wine);
   --color-claim-plum: var(--claim-plum);
   --color-claim-dusk: var(--claim-dusk);
