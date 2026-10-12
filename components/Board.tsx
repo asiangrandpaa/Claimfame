@@ -922,7 +922,7 @@ function Row({
 
       <span className="relative shrink-0">
         <span
-          className={`block ${business ? "rounded-[14px]" : "rounded-full"} ${first ? "border-2 border-accent bg-lead-avatar p-[3px]" : ""}`}
+          className={`block ${business ? "rounded-[14px]" : "rounded-full"} ${first && !business ? "border-2 border-accent bg-lead-avatar p-[3px]" : ""}`}
         >
           <Avatar src={row.avatar_url} handle={row.handle} size={size} square={business} />
         </span>

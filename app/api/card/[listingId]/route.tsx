@@ -111,9 +111,10 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
             width: photo + 40,
             height: photo + 40,
             borderRadius: radius(photo + 40),
-            border: `8px solid ${LIME}`,
+            // Creators get the lime ring; business logos show as they are (many have their own shape and colours).
+            border: business ? "8px solid transparent" : `8px solid ${LIME}`,
             padding: 12,
-            background: "#1e2e14",
+            background: business ? "transparent" : "#1e2e14",
           }}
         >
           {avatar ? (

@@ -25,20 +25,26 @@ export function Avatar({
   className?: string;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const showImage = src && failedSrc !== src;
+  // The coloured letter tile is only a stand-in: once the real picture loads, drop it, or it shows through
+  // logos with transparent backgrounds (e.g. a yellow square behind an app icon).
+  const loaded = showImage && loadedSrc === src;
 
   return (
     <div
       className={`relative shrink-0 overflow-hidden ${square ? "rounded-[22%]" : "rounded-full"} ${className ?? ""}`}
-      style={{ width: size, height: size, background: colorFor(handle) }}
+      style={{ width: size, height: size, background: loaded ? "transparent" : colorFor(handle) }}
     >
-      <span
-        className="absolute inset-0 grid place-items-center font-display font-extrabold text-white uppercase"
-        style={{ fontSize: size * 0.42 }}
-        aria-hidden
-      >
-        {handle.replace(/[^a-z0-9]/gi, "").charAt(0) || "?"}
-      </span>
+      {!loaded && (
+        <span
+          className="absolute inset-0 grid place-items-center font-display font-extrabold text-white uppercase"
+          style={{ fontSize: size * 0.42 }}
+          aria-hidden
+        >
+          {handle.replace(/[^a-z0-9]/gi, "").charAt(0) || "?"}
+        </span>
+      )}
       {showImage && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -49,10 +55,13 @@ export function Avatar({
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
+          onLoad={() => setLoadedSrc(src)}
           onError={() => setFailedSrc(src)}
-          // Catch images that failed before hydration attached onError.
+          // Catch images that finished (or failed) before hydration attached the handlers.
           ref={(img) => {
-            if (img?.complete && img.naturalWidth === 0) setFailedSrc(src);
+            if (!img?.complete) return;
+            if (img.naturalWidth === 0) setFailedSrc(src);
+            else setLoadedSrc(src);
           }}
           className="absolute inset-0 h-full w-full object-cover"
         />

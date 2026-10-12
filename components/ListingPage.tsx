@@ -124,9 +124,7 @@ function DetailsView({ details }: { details: ListingDetails }) {
           aria-hidden
         />
         <div className="flex items-start gap-4 sm:gap-5">
-          <span
-            className={`shrink-0 ${first ? (business ? "rounded-[18px]" : "rounded-full") + " border-2 border-accent p-[3px]" : ""}`}
-          >
+          <span className={`shrink-0 ${first && !business ? "rounded-full border-2 border-accent p-[3px]" : ""}`}>
             <Avatar src={listing.avatar_url} handle={listing.handle} size={72} square={business} />
           </span>
           <div className="min-w-0 flex-1">
