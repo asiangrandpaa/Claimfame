@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { LuArrowRight } from "react-icons/lu";
 import { getListings, getRecentEvents } from "@/lib/data";
-import { LiveStats } from "./LiveStats";
+import { LivePill, LiveStats } from "./LiveStats";
 import { Logo } from "./Logo";
 import { Ticker } from "./Ticker";
 
@@ -12,7 +12,10 @@ export function Header() {
   return (
     <>
       <header className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between px-4 sm:h-24 sm:px-6">
-        <Logo />
+        <div className="flex min-w-0 items-center gap-4">
+          <Logo />
+          <LivePill />
+        </div>
         <nav className="flex items-center gap-5 text-sm text-muted">
           <Link href="/faq" className="transition hover:text-accent-fg">
             FAQ

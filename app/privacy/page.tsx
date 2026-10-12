@@ -57,8 +57,10 @@ export default function PrivacyPage() {
             doesn&apos;t identify you.
           </li>
           <li>
-            <b className="text-text">The &ldquo;online&rdquo; number.</b> Each open tab joins a live channel on Supabase
-            under a random ID that changes every visit. Nothing is saved once you leave.
+            <b className="text-text">The &ldquo;online&rdquo; and &ldquo;visitors today&rdquo; numbers.</b> Each open
+            tab joins a live channel on Supabase under a random ID that changes every visit. Once a day your browser
+            adds one to a daily visitor total and remembers the date it did (no ID, no cookie), so you&apos;re counted
+            once.
           </li>
           <li>
             <b className="text-text">Clicks.</b> When you open a listing from the board, we add one to its click count.
@@ -82,7 +84,7 @@ export default function PrivacyPage() {
             <A href={PAYMENT_PROVIDER.url}>{PAYMENT_PROVIDER.name}</A>, to run checkout and confirm payments;
           </li>
           <li>Vercel, to host the site and count visits;</li>
-          <li>Supabase, to store the board and run the live &ldquo;online&rdquo; count;</li>
+          <li>Supabase, to store the board and run the live &ldquo;online&rdquo; and visitor counts;</li>
           <li>
             Meta&apos;s official Instagram API, unavatar.io, Google&apos;s favicon service, and GitHub, to fetch public
             profile photos and logos for listings;
