@@ -388,15 +388,17 @@ export function Board({ listings }: { listings: Listing[] }) {
           <a href="#board-title" className="group mt-6 hidden items-center gap-3 text-sm sm:inline-flex">
             {listings.length > 0 && (
               <span className="flex -space-x-2.5">
-                {topFaces.map((l) => (
-                  <Avatar
-                    key={l.id}
-                    src={l.avatar_url}
-                    handle={l.handle}
-                    size={34}
-                    square={l.platform === "website"}
-                    className="ring-2 ring-bg"
-                  />
+                {/* Later faces would paint over earlier ones; stack them so #1 sits in front. */}
+                {topFaces.map((l, i) => (
+                  <span key={l.id} className="relative" style={{ zIndex: topFaces.length - i }}>
+                    <Avatar
+                      src={l.avatar_url}
+                      handle={l.handle}
+                      size={34}
+                      square={l.platform === "website"}
+                      className="ring-2 ring-bg"
+                    />
+                  </span>
                 ))}
               </span>
             )}
