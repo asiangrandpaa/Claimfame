@@ -11,6 +11,7 @@ import {
   LuChevronRight,
   LuCircleAlert,
   LuCrown,
+  LuGem,
   LuLayoutGrid,
   LuLink2,
   LuStore,
@@ -129,6 +130,8 @@ export function Board({ listings }: { listings: Listing[] }) {
   // The sidebar previews whichever board isn't showing in the main list.
   const sideTab: BoardKey = tab === "today" ? "all" : "today";
   const sideBoard = rankBoard(inScope, sideTab);
+  // Who a claim at #1 would overtake on the board being viewed (shown under the Claim button).
+  const leader = board.find((r) => r.id !== existing?.id);
   const entries: Entry[] = board;
 
   // Arriving from a listing page's "Take this spot" / "Raise it": bring the claim box into view.
@@ -164,7 +167,6 @@ export function Board({ listings }: { listings: Listing[] }) {
   const target = normalize(amount ?? takeTarget ?? priceForRank(entries, 1, self));
   const targetRank = rankFor(entries, target, self);
   const charge = target - (self?.total ?? 0);
-  const ready = parsed.ok && !!claimNiche;
 
   const step = (dir: 1 | -1, times: number) => {
     if (error?.field === "amount") setError(null);
@@ -411,243 +413,269 @@ export function Board({ listings }: { listings: Listing[] }) {
           </a>
         </div>
 
-        {/* Claim card */}
-        <div ref={claimCardRef} className="relative scroll-mt-24 rounded-[22px] border border-card-line bg-surface p-5">
-          <span
-            className="absolute -top-px left-6 h-0.5 w-1/2 bg-gradient-to-r from-accent/70 to-transparent"
-            aria-hidden
-          />
-          <p className="text-[11px] font-semibold tracking-[0.16em] text-muted">YOUR SPOT IS WAITING</p>
-
-          <label htmlFor="claim-link" className="mt-4 block text-sm font-medium">
-            Who are we making famous?
-          </label>
-          <div
-            className={`mt-2 flex h-12 items-center gap-2.5 rounded-xl border bg-bg px-4 transition-shadow duration-300 focus-within:border-accent/60 focus-within:shadow-[0_0_0_3px] focus-within:shadow-accent/10 ${
-              flash
-                ? "border-accent shadow-[0_0_0_4px] shadow-accent/35"
-                : error?.field === "link"
-                  ? "border-danger-field"
-                  : "border-field-line"
-            }`}
-          >
-            {parsed.ok ? (
-              <Avatar
-                src={existing?.avatar_url ?? avatarUrl(parsed.platform, parsed.handle)}
-                handle={parsed.handle}
-                size={24}
-                square={parsed.platform === "website"}
-              />
-            ) : (
-              <LuLink2 className="h-4.5 w-4.5 shrink-0 text-faint" aria-hidden />
-            )}
-            <input
-              id="claim-link"
-              ref={inputRef}
-              value={input}
-              onChange={(e) => onInput(e.target.value)}
-              placeholder="Paste a profile or website link"
-              inputMode="url"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-faint"
-            />
-            {input && (
-              <button
-                type="button"
-                onClick={() => {
-                  onInput("");
-                  setAmount(null);
-                }}
-                className="text-xl leading-none text-muted"
-                aria-label="Clear"
-              >
-                ×
-              </button>
-            )}
+        {/* Claim card: styled after higgsfield.ai's plan cards (wine gradient, inner panel, pink button). */}
+        <div
+          ref={claimCardRef}
+          className="relative scroll-mt-24 rounded-[24px] border border-claim-line p-5"
+          style={{
+            background:
+              "radial-gradient(130% 90% at 100% 0%, var(--claim-wine) 0%, var(--claim-plum) 38%, var(--claim-dusk) 68%, var(--claim-ink) 100%)",
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="mr-0.5 font-display text-[24px] leading-none font-bold tracking-[-0.04em] text-white sm:mr-1 sm:text-[28px]">
+              YOUR SPOT
+            </h2>
+            <span className="-skew-x-6 rounded-md bg-claim-pink px-1.5 py-1 text-[11px] leading-none font-bold text-white italic sm:px-2 sm:text-[13px]">
+              FROM ${MIN_NEW}
+            </span>
+            <span className="flex -skew-x-6 items-center gap-1 rounded-md bg-claim-blue px-1.5 py-1 text-[11px] leading-none font-bold text-white italic sm:px-2 sm:text-[13px]">
+              <LuGem className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden /> INSTANT
+            </span>
           </div>
+          <p className="mt-1.5 text-[14px] text-claim-muted">Paste any profile or website to claim it.</p>
 
-          {/* What was pasted */}
-          <div className="mt-2.5 min-h-5 text-[13px] text-muted">
-            {!input.trim() && (
-              <p className="flex items-center gap-2.5 text-faint">
-                {[...PLATFORMS, "website" as const].map((p) => (
-                  <PlatformIcon key={p} platform={p} className="h-4 w-4" />
-                ))}
-                <span>Any profile or website.</span>
-              </p>
-            )}
-            {parsed.ok && (
-              <p className="flex flex-wrap items-center gap-x-1.5">
-                <PlatformIcon platform={parsed.platform} className="h-3.5 w-3.5 text-text" />
-                <span className="font-medium text-text">{existing ? listingName(existing) : name}</span>
-                <span>
-                  {existingOnBoard
-                    ? `is #${existingOnBoard.rank} with ${dollars(existingOnBoard.total)}.`
-                    : existing
-                      ? "is already listed."
-                      : "is new to the board."}
-                </span>
-              </p>
-            )}
-            {pendingHandle && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span>
-                  Where is <b className="text-text">@{pendingHandle}</b>?
-                </span>
-                {PLATFORMS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => {
-                      setPickedPlatform(p);
-                      setAmount(null);
-                      setError(null);
-                    }}
-                    className="flex h-8 items-center gap-1.5 rounded-lg border border-field-line bg-surface-2 px-2.5 text-xs text-text transition hover:border-accent"
-                  >
-                    <PlatformIcon platform={p} className="h-3.5 w-3.5" />
-                    {PLATFORM_LABEL[p]}
-                  </button>
-                ))}
+          {/* Inner panel: who, where, how much */}
+          <div className="mt-4 rounded-2xl bg-white/[0.06] p-3.5">
+            <div
+              className={`flex h-12 items-center gap-2.5 rounded-xl border bg-black/25 px-4 transition-shadow duration-300 focus-within:border-claim-pink/70 focus-within:shadow-[0_0_0_3px] focus-within:shadow-claim-pink/15 ${
+                flash
+                  ? "border-claim-pink shadow-[0_0_0_4px] shadow-claim-pink/40"
+                  : error?.field === "link"
+                    ? "border-danger-field"
+                    : "border-white/10"
+              }`}
+            >
+              {parsed.ok ? (
+                <Avatar
+                  src={existing?.avatar_url ?? avatarUrl(parsed.platform, parsed.handle)}
+                  handle={parsed.handle}
+                  size={24}
+                  square={parsed.platform === "website"}
+                />
+              ) : (
+                <LuLink2 className="h-4.5 w-4.5 shrink-0 text-claim-muted" aria-hidden />
+              )}
+              <input
+                id="claim-link"
+                ref={inputRef}
+                value={input}
+                onChange={(e) => onInput(e.target.value)}
+                placeholder="Paste a profile or website link"
+                aria-label="Profile or website link"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                className="h-full min-w-0 flex-1 bg-transparent text-base text-white outline-none placeholder:text-claim-muted"
+              />
+              {input && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onInput("");
+                    setAmount(null);
+                  }}
+                  className="text-xl leading-none text-claim-muted"
+                  aria-label="Clear"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+
+            {/* What was pasted */}
+            <div className="mt-2.5 min-h-5 text-[13px] text-claim-muted">
+              {!input.trim() && (
+                <p className="flex items-center gap-2.5">
+                  {[...PLATFORMS, "website" as const].map((p) => (
+                    <PlatformIcon key={p} platform={p} className="h-4 w-4" />
+                  ))}
+                  <span>Any profile or website.</span>
+                </p>
+              )}
+              {parsed.ok && (
+                <p className="flex flex-wrap items-center gap-x-1.5">
+                  <PlatformIcon platform={parsed.platform} className="h-3.5 w-3.5 text-white" />
+                  <span className="font-medium text-white">{existing ? listingName(existing) : name}</span>
+                  <span>
+                    {existingOnBoard
+                      ? `is #${existingOnBoard.rank} with ${dollars(existingOnBoard.total)}.`
+                      : existing
+                        ? "is already listed."
+                        : "is new to the board."}
+                  </span>
+                </p>
+              )}
+              {pendingHandle && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span>
+                    Where is <b className="text-white">@{pendingHandle}</b>?
+                  </span>
+                  {PLATFORMS.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => {
+                        setPickedPlatform(p);
+                        setAmount(null);
+                        setError(null);
+                      }}
+                      className="flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/10 px-2.5 text-xs text-white transition hover:border-claim-pink"
+                    >
+                      <PlatformIcon platform={p} className="h-3.5 w-3.5" />
+                      {PLATFORM_LABEL[p]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {notice && <p className="mt-1 text-white">{notice}</p>}
+            </div>
+
+            {(input.trim() || claimNiche || error?.field === "niche") && (
+              <div className="relative mt-3">
+                <select
+                  value={claimNiche}
+                  onChange={(e) => {
+                    selectNiche(e.target.value);
+                    setNotice(null);
+                  }}
+                  disabled={!!existing}
+                  aria-label={kind === "business" ? "Category" : "Niche"}
+                  className={`h-12 w-full appearance-none rounded-xl border bg-black/25 pr-10 pl-4 text-sm outline-none focus:border-claim-pink/70 disabled:opacity-60 ${
+                    error?.field === "niche" ? "border-danger-field" : "border-white/10"
+                  } ${claimNiche ? "text-white" : "text-claim-muted"}`}
+                >
+                  <option value="" disabled>
+                    {kind === "business" ? "Choose a category" : kind ? "Choose a niche" : "Choose a niche or category"}
+                  </option>
+                  {kind ? (
+                    nichesFor(kind).map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))
+                  ) : (
+                    <>
+                      <optgroup label="Creators">
+                        {CREATOR_NICHES.map((n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Businesses">
+                        {BUSINESS_CATEGORIES.map((n) => (
+                          <option key={`b-${n}`} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </optgroup>
+                    </>
+                  )}
+                </select>
+                <LuChevronDown className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-claim-muted" />
               </div>
             )}
-            {notice && <p className="mt-1 text-text">{notice}</p>}
-          </div>
 
-          {(input.trim() || claimNiche || error?.field === "niche") && (
-            <div className="relative mt-3">
-              <select
-                value={claimNiche}
-                onChange={(e) => {
-                  selectNiche(e.target.value);
-                  setNotice(null);
-                }}
-                disabled={!!existing}
-                aria-label={kind === "business" ? "Category" : "Niche"}
-                className={`h-12 w-full appearance-none rounded-xl border bg-bg pr-10 pl-4 text-sm outline-none focus:border-accent/60 disabled:opacity-60 ${
-                  error?.field === "niche" ? "border-danger-field" : "border-field-line"
-                } ${claimNiche ? "text-text" : "text-faint"}`}
-              >
-                <option value="" disabled>
-                  {kind === "business" ? "Choose a category" : kind ? "Choose a niche" : "Choose a niche or category"}
-                </option>
-                {kind ? (
-                  nichesFor(kind).map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))
-                ) : (
-                  <>
-                    <optgroup label="Creators">
-                      {CREATOR_NICHES.map((n) => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Businesses">
-                      {BUSINESS_CATEGORIES.map((n) => (
-                        <option key={`b-${n}`} value={n}>
-                          {n}
-                        </option>
-                      ))}
-                    </optgroup>
-                  </>
-                )}
-              </select>
-              <LuChevronDown className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-muted" />
-            </div>
-          )}
+            {/* Rank line, like the plan card's "1,800 credits/mo." */}
+            <p className="mt-3 flex items-center gap-2.5 text-[16px] font-semibold text-white">
+              <LuCrown className="h-5 w-5 text-white/80" aria-hidden />#{targetRank} {boardName}
+            </p>
+            {(self || (draft !== null && draft !== "" && Number(draft) !== target)) && (
+              <p className="mt-1 pl-[30px] text-[13px] text-claim-muted">
+                {self ? `${dollars(self.total)} now → ${dollars(target)} total` : `rounds to ${dollars(target)}`}
+              </p>
+            )}
 
-          <div className="mt-4 flex items-center justify-between text-sm">
-            <span className="font-medium">{self ? "Your new total" : "Your claim amount"}</span>
-            <span className="text-[11px] tracking-[0.14em] text-muted">USD</span>
-          </div>
-          <div
-            className={`mt-2 flex h-14 items-center justify-between rounded-xl border bg-bg px-2 transition-shadow focus-within:border-accent/60 focus-within:shadow-[0_0_0_3px] focus-within:shadow-accent/10 ${
-              error?.field === "amount" ? "border-danger-field" : "border-field-line"
-            }`}
-          >
-            <StepButton
-              dir={-1}
-              onStep={step}
-              disabled={target <= minTotal(self)}
-              className="h-9.5 w-9.5 rounded-lg! border border-soft-line bg-soft!"
-            />
-            <label className="num flex min-w-0 flex-1 items-center justify-center font-display text-[28px] font-semibold tracking-[-0.05em]">
-              <span className="text-muted">$</span>
-              <input
-                ref={amountRef}
-                value={draft ?? target.toLocaleString("en-US")}
-                onChange={(e) => {
-                  const digits = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 7);
-                  setDraft(digits);
-                  // An empty box (or just zeros) keeps the last amount rather than jumping to #1's price.
-                  if (digits) setAmount(Number(digits));
-                  setTakeRank(null);
-                  if (error?.field === "amount") setError(null);
-                }}
-                onFocus={(e) => e.target.select()}
-                onBlur={() => {
-                  if (draft !== null) setAmount(target);
-                  setDraft(null);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") e.currentTarget.blur();
-                }}
-                inputMode="numeric"
-                autoComplete="off"
-                aria-label="Claim amount in US dollars"
-                style={{ width: `${Math.max(2, (draft ?? target.toLocaleString("en-US")).length) + 0.5}ch` }}
-                className="min-w-0 bg-transparent text-left outline-none"
+            <div
+              className={`mt-3 flex h-12 items-center justify-between rounded-xl border bg-black/25 px-1.5 transition-shadow focus-within:border-claim-pink/70 ${
+                error?.field === "amount" ? "border-danger-field" : "border-white/10"
+              }`}
+            >
+              <StepButton
+                dir={-1}
+                onStep={step}
+                disabled={target <= minTotal(self)}
+                className="h-9 w-9 rounded-lg! bg-white/10! text-white! hover:bg-white/20!"
               />
-            </label>
-            <StepButton dir={1} onStep={step} className="h-9.5 w-9.5 rounded-lg! border border-soft-line bg-soft!" />
+              <label className="num flex min-w-0 flex-1 items-center justify-center font-display text-[22px] font-semibold tracking-[-0.04em] text-white">
+                <span className="text-claim-muted">$</span>
+                <input
+                  ref={amountRef}
+                  value={draft ?? target.toLocaleString("en-US")}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 7);
+                    setDraft(digits);
+                    // An empty box (or just zeros) keeps the last amount rather than jumping to #1's price.
+                    if (digits) setAmount(Number(digits));
+                    setTakeRank(null);
+                    if (error?.field === "amount") setError(null);
+                  }}
+                  onFocus={(e) => e.target.select()}
+                  onBlur={() => {
+                    if (draft !== null) setAmount(target);
+                    setDraft(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") e.currentTarget.blur();
+                  }}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  aria-label="Claim amount in US dollars"
+                  style={{ width: `${Math.max(2, (draft ?? target.toLocaleString("en-US")).length) + 0.5}ch` }}
+                  className="min-w-0 bg-transparent text-left outline-none"
+                />
+              </label>
+              <StepButton
+                dir={1}
+                onStep={step}
+                className="h-9 w-9 rounded-lg! bg-white/10! text-white! hover:bg-white/20!"
+              />
+            </div>
           </div>
 
-          <p className="mt-3 flex items-center justify-center gap-2 text-center text-[13px] text-muted">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
-            <span>
-              This puts {parsed.ok ? (existing ? listingName(existing) : name) : "your pick"} at{" "}
-              <b className="font-semibold text-accent-fg">#{targetRank}</b> {boardName}
-              {draft !== null && draft !== "" && Number(draft) !== target && (
-                <>
-                  {" "}
-                  · rounds to <b className="font-semibold text-text">{dollars(target)}</b>
-                </>
-              )}
-              {existing && (
-                <>
-                  {" "}
-                  · you pay <b className="font-semibold text-text">{dollars(charge)}</b>
-                </>
-              )}
+          {/* Price, like "$59 per month" */}
+          <p className="mt-4 flex flex-wrap items-baseline gap-x-2.5">
+            <span className="num font-display text-[38px] leading-none font-bold tracking-[-0.04em] text-white">
+              {dollars(charge)}
             </span>
+            <span className="text-[15px] text-claim-muted">{existing ? "more, paid once" : "paid once"}</span>
           </p>
 
           {/* Error box: a bad link shows as you type; everything else after pressing Claim rank. */}
           {(error || (!parsed.ok && !parsed.needsPlatform && input.trim())) && (
             <p
               role="alert"
-              className="mt-3 flex items-start gap-2.5 rounded-xl border border-danger-line bg-danger-bg px-4 py-3 text-sm text-danger"
+              className="mt-4 flex items-start gap-2.5 rounded-xl border border-danger-line bg-danger-bg px-4 py-3 text-sm text-danger"
             >
               <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               {error?.message ?? (!parsed.ok && !parsed.needsPlatform ? parsed.error : "")}
             </p>
           )}
 
-          <button
-            type="button"
-            onClick={onClaim}
-            className={`mt-3.5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-accent-ink transition hover:-translate-y-px hover:bg-accent-hover active:translate-y-0 ${
-              ready ? "" : "opacity-95"
-            }`}
-          >
-            {existing ? `Pay ${dollars(charge)} more` : "Claim rank"} <LuArrowUpRight className="h-5 w-5" aria-hidden />
-          </button>
+          {/* Button with its 3D lip, sitting on a strip like "Save $240 compared to monthly" */}
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={onClaim}
+              className="relative z-10 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-claim-btn-from to-claim-btn-to text-[17px] font-semibold text-white shadow-[0_5px_0_var(--claim-btn-lip)] transition hover:brightness-110 active:translate-y-[3px] active:shadow-[0_2px_0_var(--claim-btn-lip)]"
+            >
+              {existing ? `Pay ${dollars(charge)} more` : "Claim rank"}{" "}
+              <LuArrowUpRight className="h-5 w-5" aria-hidden />
+            </button>
+            <p className="-mt-3 rounded-b-2xl border border-t-0 border-claim-foot-line bg-claim-foot px-4 pt-[20px] pb-2.5 text-center text-[13px] text-claim-muted">
+              {leader && targetRank === 1 && leader.id !== existing?.id ? (
+                <>
+                  <b className="font-semibold text-white">Takes #1</b> from {listingName(leader)}
+                </>
+              ) : (
+                <>
+                  <b className="font-semibold text-white">Lands at #{targetRank}</b> {boardName}
+                </>
+              )}
+            </p>
+          </div>
         </div>
       </section>
 

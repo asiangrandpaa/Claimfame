@@ -44,6 +44,20 @@
   --danger-bg: #2a1813;
   --danger-field: #c2654f;
   --backdrop: #07090a;
+  /* Claim card, after higgsfield.ai's plan cards: wine gradient, pink/magenta button, pink + blue badges. */
+  --claim-wine: #6b2337;
+  --claim-plum: #421e29;
+  --claim-dusk: #2a1b21;
+  --claim-ink: #18191c;
+  --claim-line: #3d1f29;
+  --claim-muted: #a08a91;
+  --claim-pink: #ea335e;
+  --claim-blue: #529bea;
+  --claim-btn-from: #e93974;
+  --claim-btn-to: #e758e0;
+  --claim-btn-lip: #9d3c98;
+  --claim-foot: #1f2023;
+  --claim-foot-line: #2a2b2e;
 }
 
 @theme inline {
@@ -58,6 +72,19 @@
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-accent-ink: var(--accent-ink);
+  --color-claim-wine: var(--claim-wine);
+  --color-claim-plum: var(--claim-plum);
+  --color-claim-dusk: var(--claim-dusk);
+  --color-claim-ink: var(--claim-ink);
+  --color-claim-line: var(--claim-line);
+  --color-claim-muted: var(--claim-muted);
+  --color-claim-pink: var(--claim-pink);
+  --color-claim-blue: var(--claim-blue);
+  --color-claim-btn-from: var(--claim-btn-from);
+  --color-claim-btn-to: var(--claim-btn-to);
+  --color-claim-btn-lip: var(--claim-btn-lip);
+  --color-claim-foot: var(--claim-foot);
+  --color-claim-foot-line: var(--claim-foot-line);
   --color-strip: var(--strip);
   --color-card-line: var(--card-line);
   --color-field-line: var(--field-line);
