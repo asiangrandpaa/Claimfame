@@ -14,7 +14,15 @@ import { PlatformIcon } from "@/components/PlatformIcon";
 import { TimeAgo } from "@/components/TimeAgo";
 import { findListingId, getListingDetails, type ListingDetails } from "@/lib/data";
 import { dollars, fromCents } from "@/lib/format";
-import { displayHandle, listingName, listingPath, PLATFORM_LABEL, profileUrl, validateHandle } from "@/lib/platforms";
+import {
+  displayHandle,
+  listingName,
+  listingPath,
+  outboundUrl,
+  PLATFORM_LABEL,
+  profileUrl,
+  validateHandle,
+} from "@/lib/platforms";
 import type { Platform } from "@/lib/types";
 
 // A listing's public page, at /product/<site> for businesses and /<platform>/<handle> for creators
@@ -184,7 +192,10 @@ function DetailsView({ details }: { details: ListingDetails }) {
           >
             Visit {business ? "site" : "profile"} <LuArrowUpRight className="h-4 w-4" aria-hidden />
           </a>
-          <CopyLink className="flex h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-medium transition hover:border-accent/60" />
+          <CopyLink
+            value={outboundUrl(listing.profile_url)}
+            className="flex h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-medium transition hover:border-accent/60"
+          />
           <a
             href={`/api/card/${listing.id}`}
             target="_blank"

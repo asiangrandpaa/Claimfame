@@ -173,6 +173,25 @@ export function listingPath(l: { platform: Platform; handle: string }): string {
   return `/${l.platform}/${encodeURIComponent(l.handle)}`;
 }
 
+// Social platforms ignore UTM tags, so only websites get one.
+const SOCIAL_LINK = /(^|\.)(instagram|youtube|tiktok|x|twitter)\.com$/i;
+
+/**
+ * Where a listing links out to, tagged so website owners see claimfame in their analytics:
+ * https://pastily.app → https://pastily.app/?utm_source=claimfame.lol. Social profiles stay as they are,
+ * and an existing utm_source is kept.
+ */
+export function outboundUrl(href: string): string {
+  try {
+    const url = new URL(href);
+    if (SOCIAL_LINK.test(url.hostname) || url.searchParams.has("utm_source")) return href;
+    url.searchParams.set("utm_source", "claimfame.lol");
+    return url.toString();
+  } catch {
+    return href;
+  }
+}
+
 /** The name a listing shows on the board: the site's name for businesses, "@handle" for creators. */
 export function listingName(l: { platform: Platform; handle: string; title?: string | null }): string {
   return l.platform === "website" ? (l.title ?? l.handle) : `@${l.handle}`;

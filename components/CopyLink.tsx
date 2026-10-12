@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { LuCheck, LuLink2 } from "react-icons/lu";
 
-export function CopyLink({ className }: { className?: string }) {
+/** Copies `value`, or the current page address if none is given. */
+export function CopyLink({ className, value }: { className?: string; value?: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(value ?? window.location.href);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -16,7 +17,11 @@ export function CopyLink({ className }: { className?: string }) {
   };
   return (
     <button type="button" onClick={copy} className={className}>
-      {copied ? <LuCheck className="h-4 w-4 text-accent-fg" aria-hidden /> : <LuLink2 className="h-4 w-4" aria-hidden />}
+      {copied ? (
+        <LuCheck className="h-4 w-4 text-accent-fg" aria-hidden />
+      ) : (
+        <LuLink2 className="h-4 w-4" aria-hidden />
+      )}
       {copied ? "Copied" : "Copy link"}
     </button>
   );
