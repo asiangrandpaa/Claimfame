@@ -65,6 +65,12 @@ export default function PrivacyPage() {
             We don&apos;t record who clicked, and we skip known bots.
           </li>
           <li>
+            <b className="text-text">Ad measurement.</b> Every page loads the Whop Pixel, which tells Whop that a page
+            was viewed so we can measure ads we run through Whop. Whop may store an identifier in your browser and use
+            device details to recognise repeat visits. See Whop&apos;s{" "}
+            <A href="https://whop.com/privacy/">privacy policy</A>.
+          </li>
+          <li>
             <b className="text-text">Server logs.</b> Our hosting providers keep standard logs, such as IP address and
             browser type, for a short time for security and to keep the site running.
           </li>
@@ -81,6 +87,7 @@ export default function PrivacyPage() {
           <li>
             <A href={PAYMENT_PROVIDER.url}>{PAYMENT_PROVIDER.name}</A>, to run checkout and confirm payments;
           </li>
+          <li>Whop&apos;s pixel, to measure visits that come from our ads;</li>
           <li>Vercel, to host the site and count visits;</li>
           <li>Supabase, to store the board and run the live &ldquo;online&rdquo; count;</li>
           <li>
