@@ -361,30 +361,22 @@ export function Board({ listings }: { listings: Listing[] }) {
             <StepButton dir={1} onStep={step} className="h-10 w-10 border border-accent/20 sm:h-12 sm:w-12" />
           </div>
 
-          <p className="mt-4 text-sm text-muted">
-            {self ? (
-              <>
-                Already on the board at {dollars(self.total)}. Checkout only charges the{" "}
-                <b className="font-semibold text-accent-fg">{dollars(charge)}</b> difference.
-              </>
-            ) : existing ? (
-              <>
-                Already listed. Checkout charges <b className="font-semibold text-accent-fg">{dollars(charge)}</b> to
-                put it at #{targetRank} {boardName}.
-              </>
-            ) : (
-              <>
-                You&apos;d hold <b className="font-semibold text-accent-fg">#{targetRank}</b> {boardName}. Adjust your
-                amount to find your spot.
-              </>
-            )}
-          </p>
-
-          <p className="mt-5 hidden text-lg leading-snug text-muted sm:block">
-            The internet has favorites.
-            <br />
-            Put yourself, or yours, on top.
-          </p>
+          {/* Only shown for a listing that's already on the board: what checkout will actually charge. */}
+          {existing && (
+            <p className="mt-4 text-sm text-muted">
+              {self ? (
+                <>
+                  Already on the board at {dollars(self.total)}. Checkout only charges the{" "}
+                  <b className="font-semibold text-accent-fg">{dollars(charge)}</b> difference.
+                </>
+              ) : (
+                <>
+                  Already listed. Checkout charges <b className="font-semibold text-accent-fg">{dollars(charge)}</b> to
+                  put it at #{targetRank} {boardName}.
+                </>
+              )}
+            </p>
+          )}
 
           <a href="#board-title" className="group mt-6 hidden items-center gap-3 text-sm sm:inline-flex">
             {listings.length > 0 && (
