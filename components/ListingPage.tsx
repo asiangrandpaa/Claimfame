@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { TOP_PREMIUM } from "@/lib/rank";
@@ -11,29 +12,47 @@ import { Header } from "@/components/Header";
 import { NicheIcon } from "@/components/NicheIcon";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { TimeAgo } from "@/components/TimeAgo";
-import { getListingDetails, type ListingDetails } from "@/lib/data";
+import { findListingId, getListingDetails, type ListingDetails } from "@/lib/data";
 import { dollars, fromCents } from "@/lib/format";
-import { listingName, PLATFORM_LABEL } from "@/lib/platforms";
+import { displayHandle, listingName, listingPath, PLATFORM_LABEL, profileUrl, validateHandle } from "@/lib/platforms";
+import type { Platform } from "@/lib/types";
 
-export async function generateMetadata({ params }: PageProps<"/l/[id]">): Promise<Metadata> {
-  const { id } = await params;
-  const details = await getListingDetails(id);
-  if (!details) return { title: "Listing not found · claimfame.lol" };
+// A listing's public page, at /product/<site> for businesses and /<platform>/<handle> for creators
+// (see listingPath). The route files under app/ only pass in which platform and raw handle were asked for.
+
+export type ListingTarget = { platform: Platform; raw: string };
+
+/** The listing's normalized key, or null if the address can't be a listing at all. */
+function resolve({ platform, raw }: ListingTarget) {
+  const parsed = validateHandle(platform, raw);
+  return parsed.ok ? parsed : null;
+}
+
+export async function listingMetadata(target: ListingTarget): Promise<Metadata> {
+  const key = resolve(target);
+  const id = key && (await findListingId(key.platform, key.handle));
+  const details = id ? await getListingDetails(id) : null;
+  if (!key || !details) return { title: "Not on the board yet · claimfame.lol" };
   const { listing, niche } = details;
   const name = listingName(listing);
   const title = `${name} · #${niche.rank} in ${listing.niche} · claimfame.lol`;
   const description = `${name} is #${niche.rank} in ${listing.niche} on claimfame.lol, with ${fromCents(listing.total_cents)} paid.`;
   // Shared links preview the listing itself, not the site-wide title from the layout.
-  return { title, description, openGraph: { title, description, siteName: "claimfame.lol", type: "website" } };
+  return {
+    title,
+    description,
+    alternates: { canonical: listingPath(listing) },
+    openGraph: { title, description, siteName: "claimfame.lol", type: "website" },
+  };
 }
 
-export default function ListingPage({ params }: PageProps<"/l/[id]">) {
+export function ListingPage({ target }: { target: Promise<ListingTarget> }) {
   return (
     <>
       <Header />
       <main className="mx-auto w-full max-w-3xl px-4 pt-8 sm:px-6">
         <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-surface" />}>
-          <Details params={params} />
+          <Details target={target} />
         </Suspense>
       </main>
       <Footer />
@@ -41,17 +60,29 @@ export default function ListingPage({ params }: PageProps<"/l/[id]">) {
   );
 }
 
-async function Details({ params }: Pick<PageProps<"/l/[id]">, "params">) {
-  const { id } = await params;
+async function Details({ target }: { target: Promise<ListingTarget> }) {
+  const asked = await target;
+  const key = resolve(asked);
+  if (!key) notFound();
+  // One address per listing: /x/AxelMtn5 → /x/axelmtn5.
+  if (asked.raw !== key.handle) permanentRedirect(listingPath(key));
+
   await connection(); // Ranks and clicks change constantly: read per request.
-  const details = await getListingDetails(id);
+  const id = await findListingId(key.platform, key.handle);
+  const details = id ? await getListingDetails(id) : null;
   if (!details) {
+    const name = displayHandle(key.platform, key.handle);
     return (
       <div className="py-24 text-center">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">This listing isn&apos;t on the board.</h1>
-        <p className="mt-2 text-sm text-muted">It may have been removed, or the link is wrong.</p>
-        <Link href="/" className="mt-6 inline-block text-sm text-accent-fg hover:underline">
-          Back to the board
+        <h1 className="font-display text-3xl font-semibold tracking-tight break-words">
+          {name} isn&apos;t on the board yet.
+        </h1>
+        <p className="mt-2 text-sm text-muted">Be the one who puts it there.</p>
+        <Link
+          href={`/?link=${encodeURIComponent(profileUrl(key.platform, key.handle))}`}
+          className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover"
+        >
+          Claim a spot for {name} <LuArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>
     );
@@ -268,7 +299,7 @@ function DetailsView({ details }: { details: ListingDetails }) {
           <ol className="mt-3 overflow-hidden rounded-2xl border border-line">
             {neighbors.map((r) => (
               <li key={r.id} className="border-b border-line last:border-b-0">
-                <Link href={`/l/${r.id}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-surface">
+                <Link href={listingPath(r)} className="flex items-center gap-3 px-4 py-3 transition hover:bg-surface">
                   <span className="num w-7 font-display text-sm text-faint">{String(r.rank).padStart(2, "0")}</span>
                   <Avatar src={r.avatar_url} handle={r.handle} size={34} square={r.platform === "website"} />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{listingName(r)}</span>
@@ -326,4 +357,23 @@ function RankTile({
       </p>
     </Link>
   );
+}
+
+const safeDecode = (s: string) => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};
+
+/** Wires a route segment (e.g. app/x/[handle]) to the listing page for one platform. */
+export function listingRoute<P>(platform: Platform, rawOf: (params: P) => string) {
+  const target = (params: Promise<P>) => params.then((p) => ({ platform, raw: safeDecode(rawOf(p)) }));
+  return {
+    generateMetadata: async ({ params }: { params: Promise<P> }) => listingMetadata(await target(params)),
+    Page: function ListingRoutePage({ params }: { params: Promise<P> }) {
+      return <ListingPage target={target(params)} />;
+    },
+  };
 }

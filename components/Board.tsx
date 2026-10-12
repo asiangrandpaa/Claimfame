@@ -33,6 +33,7 @@ import {
   displayHandle,
   kindOf,
   listingName,
+  listingPath,
   parseProfile,
   PLATFORM_LABEL,
   PLATFORMS,
@@ -368,8 +369,8 @@ export function Board({ listings }: { listings: Listing[] }) {
               </>
             ) : existing ? (
               <>
-                Already listed. Checkout charges <b className="font-semibold text-accent-fg">{dollars(charge)}</b> to put
-                it at #{targetRank} {boardName}.
+                Already listed. Checkout charges <b className="font-semibold text-accent-fg">{dollars(charge)}</b> to
+                put it at #{targetRank} {boardName}.
               </>
             ) : (
               <>
@@ -621,11 +622,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                 className="min-w-0 bg-transparent text-left outline-none"
               />
             </label>
-            <StepButton
-              dir={1}
-              onStep={step}
-              className="h-9.5 w-9.5 rounded-lg! border border-soft-line bg-soft!"
-            />
+            <StepButton dir={1} onStep={step} className="h-9.5 w-9.5 rounded-lg! border border-soft-line bg-soft!" />
           </div>
 
           <p className="mt-3 flex items-center justify-center gap-2 text-center text-[13px] text-muted">
@@ -974,7 +971,7 @@ function Row({
           <span className="num hidden shrink-0 sm:inline">{row.clicks.toLocaleString("en-US")} clicks</span>
           <span className="text-faint">·</span>
           <Link
-            href={`/l/${row.id}`}
+            href={listingPath(row)}
             onClick={(e) => e.stopPropagation()}
             className="shrink-0 font-medium text-sage-3 transition hover:text-accent-fg"
           >

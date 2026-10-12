@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getListings } from "@/lib/data";
+import { listingPath } from "@/lib/platforms";
 import { SITE } from "@/lib/site";
 
 // Every public page Google should know about: the board, the text pages, and each listing's page.
@@ -10,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : 0.5,
   }));
   const listings = (await getListings()).map((l) => ({
-    url: `${SITE.url}/l/${l.id}`,
+    url: `${SITE.url}${listingPath(l)}`,
     lastModified: l.last_claimed_at,
     changeFrequency: "daily" as const,
     priority: 0.7,

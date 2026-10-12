@@ -106,6 +106,11 @@ export type ListingDetails = {
   neighbors: Ranked[];
 };
 
+/** The visible listing for a platform + normalized handle, if there is one. */
+export async function findListingId(platform: Platform, handle: string): Promise<string | null> {
+  return (await getListings()).find((l) => l.platform === platform && l.handle === handle)?.id ?? null;
+}
+
 /** Everything the listing details page shows, or null if the listing doesn't exist. */
 export async function getListingDetails(id: string): Promise<ListingDetails | null> {
   const listings = await getListings();

@@ -164,6 +164,15 @@ export function displayHandle(platform: Platform, handle: string): string {
   return platform === "website" ? handle : `@${handle}`;
 }
 
+/**
+ * A listing's public page: /product/<site> for businesses (product paths keep their slashes, e.g.
+ * /product/github.com/vercel/next.js) and /<platform>/<handle> for creators, e.g. /x/axelmtn5.
+ */
+export function listingPath(l: { platform: Platform; handle: string }): string {
+  if (l.platform === "website") return `/product/${l.handle.split("/").map(encodeURIComponent).join("/")}`;
+  return `/${l.platform}/${encodeURIComponent(l.handle)}`;
+}
+
 /** The name a listing shows on the board: the site's name for businesses, "@handle" for creators. */
 export function listingName(l: { platform: Platform; handle: string; title?: string | null }): string {
   return l.platform === "website" ? (l.title ?? l.handle) : `@${l.handle}`;
