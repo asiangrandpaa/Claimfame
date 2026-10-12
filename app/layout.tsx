@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { PREVIEW, SITE } from "@/lib/site";
-import { WHOP_PIXEL } from "@/lib/whop-pixel";
 import "./globals.css";
 
 const inter = Inter({
@@ -41,9 +40,6 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${space.variable}`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: WHOP_PIXEL }} />
-      </head>
       <body className="min-h-dvh">
         {children}
         <Analytics />
