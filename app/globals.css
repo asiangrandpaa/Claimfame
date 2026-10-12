@@ -47,20 +47,18 @@
   /* Selected chip, matched to the "New" badge: dark olive with lime text. */
   --chip-on: #384120;
   --chip-on-fg: #dafd55;
-  /* Claim card, after higgsfield.ai's plan cards: wine gradient, pink/magenta button, pink + blue badges. */
-  --claim-wine: #6b2337;
-  --claim-plum: #421e29;
-  --claim-dusk: #2a1b21;
-  --claim-ink: #18191c;
-  --claim-line: #3d1f29;
-  --claim-muted: #a08a91;
-  --claim-pink: #ea335e;
-  --claim-blue: #529bea;
-  --claim-btn-from: #e93974;
-  --claim-btn-to: #e758e0;
-  --claim-btn-lip: #9d3c98;
-  --claim-foot: #1f2023;
-  --claim-foot-line: #2a2b2e;
+  /* Claim card, after higgsfield.ai's PRO plan card: olive gradient, lime button with a darker lip. */
+  --claim-top: #444c28;
+  --claim-mid: #2f3423;
+  --claim-low: #262920;
+  --claim-base: #18191b;
+  --claim-line: #353b24;
+  --claim-muted: #8c8f82;
+  --claim-accent: #dafd55;
+  --claim-btn-from: #dcfd55;
+  --claim-btn-to: #fdff57;
+  --claim-btn-lip: #879a36;
+  --claim-btn-ink: #0f1113;
 }
 
 @theme inline {
@@ -75,21 +73,19 @@
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-accent-ink: var(--accent-ink);
-  --color-chip-on: var(--chip-on);
-  --color-chip-on-fg: var(--chip-on-fg);
-  --color-claim-wine: var(--claim-wine);
-  --color-claim-plum: var(--claim-plum);
-  --color-claim-dusk: var(--claim-dusk);
-  --color-claim-ink: var(--claim-ink);
+  --color-claim-top: var(--claim-top);
+  --color-claim-mid: var(--claim-mid);
+  --color-claim-low: var(--claim-low);
+  --color-claim-base: var(--claim-base);
   --color-claim-line: var(--claim-line);
   --color-claim-muted: var(--claim-muted);
-  --color-claim-pink: var(--claim-pink);
-  --color-claim-blue: var(--claim-blue);
+  --color-claim-accent: var(--claim-accent);
   --color-claim-btn-from: var(--claim-btn-from);
   --color-claim-btn-to: var(--claim-btn-to);
   --color-claim-btn-lip: var(--claim-btn-lip);
-  --color-claim-foot: var(--claim-foot);
-  --color-claim-foot-line: var(--claim-foot-line);
+  --color-claim-btn-ink: var(--claim-btn-ink);
+  --color-chip-on: var(--chip-on);
+  --color-chip-on-fg: var(--chip-on-fg);
   --color-strip: var(--strip);
   --color-card-line: var(--card-line);
   --color-field-line: var(--field-line);

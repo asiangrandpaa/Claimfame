@@ -416,11 +416,11 @@ export function Board({ listings }: { listings: Listing[] }) {
           className="relative scroll-mt-24 rounded-[22px] border border-claim-line p-5"
           style={{
             background:
-              "radial-gradient(130% 90% at 100% 0%, var(--claim-wine) 0%, var(--claim-plum) 38%, var(--claim-dusk) 68%, var(--claim-ink) 100%)",
+              "radial-gradient(130% 90% at 100% 0%, var(--claim-top) 0%, var(--claim-mid) 38%, var(--claim-low) 68%, var(--claim-base) 100%)",
           }}
         >
           <span
-            className="absolute -top-px left-6 h-0.5 w-1/2 bg-gradient-to-r from-claim-pink/80 to-transparent"
+            className="absolute -top-px left-6 h-0.5 w-1/2 bg-gradient-to-r from-claim-accent/80 to-transparent"
             aria-hidden
           />
           <p className="text-[11px] font-semibold tracking-[0.16em] text-claim-muted">YOUR SPOT IS WAITING</p>
@@ -429,9 +429,9 @@ export function Board({ listings }: { listings: Listing[] }) {
             Who are we making famous?
           </label>
           <div
-            className={`mt-2 flex h-12 items-center gap-2.5 rounded-xl border bg-black/25 px-4 transition-shadow duration-300 focus-within:border-claim-pink/70 focus-within:shadow-[0_0_0_3px] focus-within:shadow-claim-pink/15 ${
+            className={`mt-2 flex h-12 items-center gap-2.5 rounded-xl border bg-black/25 px-4 transition-shadow duration-300 focus-within:border-claim-accent/70 focus-within:shadow-[0_0_0_3px] focus-within:shadow-claim-accent/15 ${
               flash
-                ? "border-claim-pink shadow-[0_0_0_4px] shadow-claim-pink/40"
+                ? "border-claim-accent shadow-[0_0_0_4px] shadow-claim-accent/40"
                 : error?.field === "link"
                   ? "border-danger-field"
                   : "border-white/10"
@@ -511,7 +511,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                       setAmount(null);
                       setError(null);
                     }}
-                    className="flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/10 px-2.5 text-xs text-white transition hover:border-claim-pink"
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/10 px-2.5 text-xs text-white transition hover:border-claim-accent"
                   >
                     <PlatformIcon platform={p} className="h-3.5 w-3.5" />
                     {PLATFORM_LABEL[p]}
@@ -532,7 +532,7 @@ export function Board({ listings }: { listings: Listing[] }) {
                 }}
                 disabled={!!existing}
                 aria-label={kind === "business" ? "Category" : "Niche"}
-                className={`h-12 w-full appearance-none rounded-xl border bg-black/25 pr-10 pl-4 text-sm outline-none focus:border-claim-pink/70 disabled:opacity-60 ${
+                className={`h-12 w-full appearance-none rounded-xl border bg-black/25 pr-10 pl-4 text-sm outline-none focus:border-claim-accent/70 disabled:opacity-60 ${
                   error?.field === "niche" ? "border-danger-field" : "border-white/10"
                 } ${claimNiche ? "text-white" : "text-claim-muted"}`}
               >
@@ -573,7 +573,7 @@ export function Board({ listings }: { listings: Listing[] }) {
             <span className="text-[11px] tracking-[0.14em] text-claim-muted">USD</span>
           </div>
           <div
-            className={`mt-2 flex h-14 items-center justify-between rounded-xl border bg-black/25 px-2 transition-shadow focus-within:border-claim-pink/70 focus-within:shadow-[0_0_0_3px] focus-within:shadow-claim-pink/15 ${
+            className={`mt-2 flex h-14 items-center justify-between rounded-xl border bg-black/25 px-2 transition-shadow focus-within:border-claim-accent/70 focus-within:shadow-[0_0_0_3px] focus-within:shadow-claim-accent/15 ${
               error?.field === "amount" ? "border-danger-field" : "border-white/10"
             }`}
           >
@@ -619,10 +619,10 @@ export function Board({ listings }: { listings: Listing[] }) {
           </div>
 
           <p className="mt-3 flex items-center justify-center gap-2 text-center text-[13px] text-claim-muted">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-claim-pink" aria-hidden />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-claim-accent" aria-hidden />
             <span>
               This puts {parsed.ok ? (existing ? listingName(existing) : name) : "your pick"} at{" "}
-              <b className="font-semibold text-claim-pink">#{targetRank}</b> {boardName}
+              <b className="font-semibold text-claim-accent">#{targetRank}</b> {boardName}
               {draft !== null && draft !== "" && Number(draft) !== target && (
                 <>
                   {" "}
@@ -652,7 +652,7 @@ export function Board({ listings }: { listings: Listing[] }) {
           <button
             type="button"
             onClick={onClaim}
-            className="mt-3.5 mb-[5px] flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-claim-btn-from to-claim-btn-to font-semibold text-white shadow-[0_5px_0_var(--claim-btn-lip)] transition hover:brightness-110 active:translate-y-[3px] active:shadow-[0_2px_0_var(--claim-btn-lip)]"
+            className="mt-3.5 mb-[5px] flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-claim-btn-from to-claim-btn-to font-semibold text-claim-btn-ink shadow-[0_5px_0_var(--claim-btn-lip)] transition hover:brightness-110 active:translate-y-[3px] active:shadow-[0_2px_0_var(--claim-btn-lip)]"
           >
             {existing ? `Pay ${dollars(charge)} more` : "Claim rank"} <LuArrowUpRight className="h-5 w-5" aria-hidden />
           </button>
