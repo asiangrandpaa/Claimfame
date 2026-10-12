@@ -79,6 +79,15 @@ export function Footer({ revenueCents, creators }: { revenueCents?: number; crea
             height={54}
           />
         </a>
+        <a href="https://rankcert.com/product/claimfame" target="_blank" rel="noopener">
+          {/* eslint-disable-next-line @next/next/no-img-element -- external badge, served as-is */}
+          <img
+            src="https://rankcert.com/badge/claimfame?style=card&theme=light"
+            alt="ClaimFame on RankCert"
+            width={240}
+            height={64}
+          />
+        </a>
       </div>
     </footer>
   );
