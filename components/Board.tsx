@@ -13,7 +13,6 @@ import {
   LuCrown,
   LuLayoutGrid,
   LuLink2,
-  LuSparkles,
   LuStore,
   LuUser,
 } from "react-icons/lu";
@@ -418,12 +417,7 @@ export function Board({ listings }: { listings: Listing[] }) {
             className="absolute -top-px left-6 h-0.5 w-1/2 bg-gradient-to-r from-accent/70 to-transparent"
             aria-hidden
           />
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-muted">YOUR SPOT IS WAITING</p>
-            <span className="grid h-10 w-10 shrink-0 rotate-6 place-items-center rounded-xl border border-soft-line bg-soft text-accent-fg">
-              <LuSparkles className="h-5 w-5" aria-hidden />
-            </span>
-          </div>
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-muted">YOUR SPOT IS WAITING</p>
 
           <label htmlFor="claim-link" className="mt-4 block text-sm font-medium">
             Who are we making famous?
