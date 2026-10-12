@@ -8,9 +8,9 @@ import type { Platform } from "@/lib/types";
 
 // 1080×1920 story card: photo or logo, name, niche rank (big), overall rank, site URL.
 
-const LIME = "#d3fb65";
-const BG = "#11130f";
-const INK = "#1c2510";
+const LIME = "#d1fe17";
+const BG = "#0f1113";
+const INK = "#0f1113";
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://claimfame.lol")
   .replace(/^https?:\/\//, "")
   .replace(/\/$/, "");
@@ -88,8 +88,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
         flexDirection: "column",
         alignItems: "center",
         background: BG,
-        backgroundImage: `radial-gradient(circle at 50% 30%, rgba(211,251,101,0.16), rgba(17,19,15,0) 55%)`,
-        color: "#f1f2e9",
+        backgroundImage: `radial-gradient(circle at 50% 30%, rgba(209,254,23,0.16), rgba(15,17,19,0) 55%)`,
+        color: "#f2f4ee",
         fontFamily: "Space Grotesk",
         // Keep content clear of Instagram's story header and reply bar.
         padding: "190px 90px 210px",
@@ -114,7 +114,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
             // Creators get the lime ring; business logos show as they are (many have their own shape and colours).
             border: business ? "8px solid transparent" : `8px solid ${LIME}`,
             padding: 12,
-            background: business ? "transparent" : "#1e2e14",
+            background: business ? "transparent" : "#222913",
           }}
         >
           {avatar ? (
@@ -133,7 +133,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
                 width: photo,
                 height: photo,
                 borderRadius: radius(photo),
-                background: "#2d3a22",
+                background: "#2b3315",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: 200,
@@ -166,7 +166,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
       {/* Handle + platform */}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 36 }}>
         <div style={{ display: "flex", fontSize: handleSize, fontWeight: 700, letterSpacing: -3 }}>{name}</div>
-        <div style={{ display: "flex", fontSize: 34, color: "#93988b", fontFamily: "Inter", marginTop: 10 }}>
+        <div style={{ display: "flex", fontSize: 34, color: "#8f959a", fontFamily: "Inter", marginTop: 10 }}>
           {business ? listing.handle : `on ${PLATFORM_LABEL[listing.platform]}`}
         </div>
       </div>
@@ -200,13 +200,13 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
           style={{
             display: "flex",
             marginTop: 28,
-            border: "2px solid #3b462b",
-            background: "#1b2415",
+            border: "2px solid #3e4a14",
+            background: "#171b10",
             borderRadius: 9999,
             padding: "12px 30px",
             fontSize: 30,
             fontFamily: "Inter",
-            color: "#c4d2ad",
+            color: "#cdd6b8",
             alignItems: "center",
             gap: 12,
           }}
@@ -232,7 +232,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/card/[listingId
         >
           Claim yours → {SITE}
         </div>
-        <div style={{ display: "flex", fontSize: 28, color: "#606956", fontFamily: "Inter" }}>
+        <div style={{ display: "flex", fontSize: 28, color: "#5a6065", fontFamily: "Inter" }}>
           A little fame. A lot of audacity.
         </div>
       </div>

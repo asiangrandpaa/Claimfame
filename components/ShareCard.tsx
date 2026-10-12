@@ -18,7 +18,7 @@ export function ShareCard({ cardUrl, name, rank, nicheRank, niche, siteUrl }: Pr
 
   useEffect(() => {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const colors = ["#d3fb65", "#f1f2e9", "#9fbf65"];
+      const colors = ["#d1fe17", "#f2f4ee", "#a6c912"];
       confetti({ particleCount: 140, spread: 80, origin: { y: 0.35 }, colors });
       setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.3 }, colors }), 350);
     }

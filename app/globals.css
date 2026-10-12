@@ -1,48 +1,49 @@
 @import "tailwindcss";
 
+/* Palette after higgsfield.ai: primary #D1FE17, secondary #3E4A14, background #0F1113, link #222913. */
 :root {
-  --bg: #11130f;
-  --surface: #1a1d17;
-  --surface-2: #232a1c;
-  --top: #1b2415;
-  --line: #2d3126;
-  --text: #f1f2e9;
-  --muted: #93988b;
-  --faint: #606956;
-  --accent: #d3fb65;
+  --bg: #0f1113;
+  --surface: #16191b;
+  --surface-2: #1d2123;
+  --top: #171b10;
+  --line: #262a2d;
+  --text: #f2f4ee;
+  --muted: #8f959a;
+  --faint: #5a6065;
+  --accent: #d1fe17;
   /* Text in the accent colour (kept separate from fills so the palette can change independently). */
-  --accent-fg: #d3fb65;
-  --accent-ink: #1c2510;
-  --live: #d3fb65;
+  --accent-fg: #d1fe17;
+  --accent-ink: #0f1113;
+  --live: #d1fe17;
   /* Board and form shades. */
-  --strip: #161912;
-  --card-line: #373d2e;
-  --field-line: #363d2d;
-  --chip-line: #3a4b2c;
-  --soft: #26301b;
-  --soft-2: #343f29;
-  --soft-hover: #1f2a18;
-  --soft-line: #3d4a2c;
-  --soft-line-hover: #64794b;
-  --badge-ring: #26361a;
-  --deep: #171c12;
-  --row-hover: #1a2114;
-  --row-line: #242e1c;
-  --lead-line: #596e34;
-  --lead-from: #253419;
-  --lead-to: #1c2615;
-  --lead-avatar: #1e2e14;
-  --sage-1: #dfeace;
-  --sage-2: #d0ddc3;
-  --sage-3: #b9cb9d;
-  --sage-4: #8f9e7f;
-  --sage-5: #7c8d6b;
-  --accent-hover: #e0ff91;
+  --strip: #131618;
+  --card-line: #2c3134;
+  --field-line: #2b3033;
+  --chip-line: #3e4a14;
+  --soft: #222913;
+  --soft-2: #2b3315;
+  --soft-hover: #1a1f12;
+  --soft-line: #3e4a14;
+  --soft-line-hover: #5c6e1e;
+  --badge-ring: #222913;
+  --deep: #131618;
+  --row-hover: #15191b;
+  --row-line: #22272a;
+  --lead-line: #4f5f18;
+  --lead-from: #1f2610;
+  --lead-to: #15190f;
+  --lead-avatar: #222913;
+  --sage-1: #e6ecd6;
+  --sage-2: #cdd6b8;
+  --sage-3: #b9c79a;
+  --sage-4: #8e9a80;
+  --sage-5: #6f7a63;
+  --accent-hover: #dfff5c;
   --danger: #ff9f88;
   --danger-line: #5c3328;
   --danger-bg: #2a1813;
   --danger-field: #c2654f;
-  --backdrop: #080c06;
+  --backdrop: #07090a;
 }
 
 @theme inline {
