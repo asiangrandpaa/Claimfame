@@ -16,6 +16,7 @@ export function Avatar({
   size,
   square,
   className,
+  fallbackColor,
 }: {
   src: string | null;
   handle: string;
@@ -23,6 +24,8 @@ export function Avatar({
   /** Rounded square, for business logos. */
   square?: boolean;
   className?: string;
+  /** Background for the letter fallback (default: a colour picked from the handle). */
+  fallbackColor?: string;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
@@ -34,7 +37,7 @@ export function Avatar({
   return (
     <div
       className={`relative shrink-0 overflow-hidden ${square ? "rounded-[22%]" : "rounded-full"} ${className ?? ""}`}
-      style={{ width: size, height: size, background: loaded ? "transparent" : colorFor(handle) }}
+      style={{ width: size, height: size, background: loaded ? "transparent" : (fallbackColor ?? colorFor(handle)) }}
     >
       {!loaded && (
         <span

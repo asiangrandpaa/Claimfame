@@ -24,6 +24,19 @@ export type Listing = {
 
 export type BoardKey = "all" | "today";
 
+/** One side of a fan war: which listing it backs, plus how the war shows it. */
+export type BattleSide = {
+  label: string;
+  platform: Platform;
+  handle: string;
+  /** Category used if this side's first claim creates the listing. */
+  niche: string;
+  color: string;
+};
+
+/** A fan war at /vs/<slug>: two listings head to head. */
+export type Battle = { slug: string; title: string; blurb: string | null; a: BattleSide; b: BattleSide };
+
 export type TickerEvent = {
   id: string;
   /** What the ticker shows: "@handle" or a business name. */

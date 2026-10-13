@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { LuArrowRight } from "react-icons/lu";
+import { LuArrowRight, LuSwords } from "react-icons/lu";
 import { getListings, getRecentEvents } from "@/lib/data";
 import { LivePill, LiveStats } from "./LiveStats";
 import { Logo } from "./Logo";
@@ -16,8 +16,12 @@ export function Header() {
           <Logo />
           <LivePill />
         </div>
-        <nav className="flex items-center gap-5 text-sm text-muted">
-          <Link href="/faq" className="transition hover:text-accent-fg">
+        <nav className="flex items-center gap-4 text-sm text-muted sm:gap-5">
+          <Link href="/vs" className="flex items-center gap-1.5 font-medium text-accent-fg transition hover:text-text">
+            <LuSwords className="h-4 w-4" aria-hidden /> Fan wars
+          </Link>
+          {/* Phones have room for two links; FAQ is in the footer. */}
+          <Link href="/faq" className="hidden transition hover:text-accent-fg sm:inline">
             FAQ
           </Link>
           <Link href="/rules" className="flex items-center gap-1.5 transition hover:text-accent-fg">

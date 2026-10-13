@@ -52,6 +52,11 @@ const FAQS: Faq[] = [
     ],
   },
   {
+    q: "What are fan wars?",
+    a: `Head-to-head battles like Messi vs Ronaldo or Virat vs Rohit. Each side is a listing on the board, so backing a side is a normal claim: your dollars add to that person's total and rank, and the side with more backing leads. They're fan-made, and nobody listed is involved with claimfame.`,
+    links: [{ href: "/vs", label: "Fan wars" }],
+  },
+  {
     q: "Can I raise my rank later?",
     a: `Yes. Paste the same link again and choose a higher total. It has to be at least $${MIN_RAISE} above where you are now, and checkout only charges the difference, never the full amount again.`,
     links: [{ href: "/rules", label: "Rules" }],

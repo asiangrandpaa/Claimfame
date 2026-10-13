@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { Board } from "@/components/Board";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { getListings } from "@/lib/data";
+import { FanWarsStrip } from "@/components/FanWarsStrip";
+import { getBattles, getListings } from "@/lib/data";
 
 export default function Home() {
   return (
@@ -25,7 +26,8 @@ export default function Home() {
 // prerendered page, or new listings and the midnight Today reset wouldn't show until the next payment.
 async function LiveBoard() {
   await connection();
-  return <Board listings={await getListings()} />;
+  const [listings, battles] = await Promise.all([getListings(), getBattles()]);
+  return <Board listings={listings} wars={<FanWarsStrip battles={battles} listings={listings} />} />;
 }
 
 async function FooterWithStats() {

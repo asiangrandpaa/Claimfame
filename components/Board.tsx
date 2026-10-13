@@ -59,7 +59,7 @@ import { StepButton } from "./Stepper";
 
 const PAGE_SIZE = 50;
 
-export function Board({ listings }: { listings: Listing[] }) {
+export function Board({ listings, wars }: { listings: Listing[]; wars?: React.ReactNode }) {
   // Links from listing pages: ?niche=…&take=<rank>, ?link=<profile or site>, ?tab=today.
   const params = useSearchParams();
   const paramNiche = params.get("niche");
@@ -658,6 +658,8 @@ export function Board({ listings }: { listings: Listing[] }) {
           </button>
         </div>
       </section>
+
+      {wars}
 
       {/* ----- Board ----- */}
       <section aria-labelledby="board-title">

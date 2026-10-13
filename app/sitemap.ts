@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getListings } from "@/lib/data";
+import { getBattles, getListings } from "@/lib/data";
 import { listingPath } from "@/lib/platforms";
 import { SITE } from "@/lib/site";
 
@@ -16,5 +16,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "daily" as const,
     priority: 0.7,
   }));
-  return [...pages, ...listings];
+  const wars = [
+    { url: `${SITE.url}/vs`, changeFrequency: "daily" as const, priority: 0.8 },
+    ...(await getBattles()).map((b) => ({
+      url: `${SITE.url}/vs/${b.slug}`,
+      changeFrequency: "hourly" as const,
+      priority: 0.8,
+    })),
+  ];
+  return [...pages, ...wars, ...listings];
 }

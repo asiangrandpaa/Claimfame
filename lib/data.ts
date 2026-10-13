@@ -5,7 +5,7 @@ import { rankBoard, type Ranked } from "./boards";
 import { priceForRank, sortEntries } from "./rank";
 import { SEED_EVENTS, SEED_LISTINGS } from "./seed";
 import { supabaseAdmin } from "./supabase";
-import type { Listing, Platform, TickerEvent } from "./types";
+import type { Battle, Listing, Platform, TickerEvent } from "./types";
 
 /** Cache tag for everything the board shows; the payment webhook expires it. */
 export const BOARD_TAG = "board";
@@ -134,4 +134,50 @@ export async function getListingDetails(id: string): Promise<ListingDetails | nu
     priceToTake: priceForRank(inNiche, nicheRank),
     neighbors: inNiche.filter((r) => r.id !== id).slice(0, 5),
   };
+}
+
+/** Cache tag for the fan war definitions (they change only when a war is added by hand). */
+export const BATTLES_TAG = "battles";
+
+type BattleRow = { slug: string; title: string; blurb: string | null } & {
+  [K in `${"a" | "b"}_${"label" | "platform" | "handle" | "niche" | "color"}`]: string;
+};
+
+const SEED_BATTLES: Battle[] = [
+  {
+    slug: "messi-vs-ronaldo",
+    title: "Messi vs Ronaldo",
+    blurb: "The oldest argument in football. Settle it.",
+    a: { label: "Messi", platform: "instagram", handle: "leomessi", niche: "Sports & Athletes", color: "#75aadb" },
+    b: { label: "Ronaldo", platform: "instagram", handle: "cristiano", niche: "Sports & Athletes", color: "#da291c" },
+  },
+];
+
+/** Active fan wars, in display order. Totals come from the listings, read separately. */
+export async function getBattles(): Promise<Battle[]> {
+  "use cache";
+  cacheTag(BATTLES_TAG);
+  cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
+
+  const db = supabaseAdmin();
+  if (!db) return SEED_BATTLES;
+  const { data, error } = await db.from("battles").select("*").eq("active", true).order("sort");
+  if (error) {
+    console.error(`Loading battles failed: ${error.message}`);
+    return [];
+  }
+  const side = (r: BattleRow, s: "a" | "b") => ({
+    label: r[`${s}_label`],
+    platform: r[`${s}_platform`] as Platform,
+    handle: r[`${s}_handle`],
+    niche: r[`${s}_niche`],
+    color: r[`${s}_color`],
+  });
+  return (data as BattleRow[]).map((r) => ({
+    slug: r.slug,
+    title: r.title,
+    blurb: r.blurb,
+    a: side(r, "a"),
+    b: side(r, "b"),
+  }));
 }

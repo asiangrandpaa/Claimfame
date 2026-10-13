@@ -16,6 +16,8 @@ export const CREATOR_NICHES = [
   "Education & Skills",
   "Faceless & Theme Pages",
   "Art & Design",
+  "Sports & Athletes",
+  "Music & Artists",
   OTHER,
 ] as const;
 
@@ -75,6 +77,8 @@ export function isNicheFor(kind: ListingKind, value: string): boolean {
 
 /** Short labels for chips and row meta. */
 const SHORT: Record<string, string> = {
+  "Sports & Athletes": "Sports",
+  "Music & Artists": "Music",
   "Finance & Money": "Finance",
   "Business & Make Money Online": "Business",
   "Vlogging & Travel": "Travel",
