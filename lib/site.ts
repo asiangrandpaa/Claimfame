@@ -10,7 +10,7 @@ export const SITE = {
   // City and state only; your street address stays private (it goes in Razorpay's KYC form, not here).
   location: "India",
   jurisdiction: "India",
-  lastUpdated: "October 11, 2026",
+  lastUpdated: "October 14, 2026",
 };
 
 /**

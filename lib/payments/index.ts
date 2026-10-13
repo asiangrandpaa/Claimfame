@@ -1,5 +1,7 @@
 import "server-only";
 import { revalidateTag } from "next/cache";
+import { after } from "next/server";
+import { notifyAfterPayment } from "../notify";
 import { BOARD_TAG } from "../data";
 import { supabaseAdmin } from "../supabase";
 import { dodoProvider } from "./dodo";
@@ -24,11 +26,25 @@ export async function applyPaymentEvent(event: PaymentEvent): Promise<void> {
   switch (event.type) {
     case "paid":
       if (!event.claimId) return; // Not a claim (e.g. a payment made by hand in the dashboard).
-      ({ error } = await db.rpc("record_payment", {
-        p_claim_id: event.claimId,
-        p_provider_payment_id: event.paymentId,
-        p_email: event.email,
-      }));
+      {
+        const { data: listingId, error: rpcError } = await db.rpc("record_payment", {
+          p_claim_id: event.claimId,
+          p_provider_payment_id: event.paymentId,
+          p_email: event.email,
+        });
+        error = rpcError;
+        if (!error && typeof listingId === "string") {
+          const { data: claim } = await db.from("claims").select("charge_cents").eq("id", event.claimId).maybeSingle();
+          const paid = {
+            listingId,
+            paymentId: event.paymentId,
+            payerEmail: event.email,
+            chargeCents: Number(claim?.charge_cents ?? 0),
+          };
+          // Rank emails go out after the webhook has answered, so the provider never waits on email.
+          after(() => notifyAfterPayment(paid).catch((e) => console.error("Rank emails failed", e)));
+        }
+      }
       break;
     case "failed":
       if (!event.claimId) return;

@@ -25,8 +25,10 @@ export default function PrivacyPage() {
           <li>
             <b className="text-text">Your email address.</b> {PAYMENT_PROVIDER.name} collects it at checkout and passes
             it to us with the payment confirmation. We keep it with the payment record so we can match refunds,
-            disputes, and support requests to the right payment. We never show it on the site, sell it, or use it for
-            marketing. Your receipt comes from {PAYMENT_PROVIDER.name}.
+            disputes, and support requests to the right payment, and we use it to send rank emails about your listing:
+            where it landed after you paid, and a heads-up if someone passes it (at most one every 12 hours). Every one
+            has an unsubscribe link. We never show your email on the site or sell it. Your receipt comes from{" "}
+            {PAYMENT_PROVIDER.name}.
           </li>
           <li>
             <b className="text-text">Payment details.</b> Card and bank details go to {PAYMENT_PROVIDER.name}, never to
@@ -93,7 +95,7 @@ export default function PrivacyPage() {
             Meta&apos;s official Instagram API, unavatar.io, Google&apos;s favicon service, and GitHub, to fetch public
             profile photos and logos for listings;
           </li>
-          <li>our email provider, to receive and answer messages.</li>
+          <li>our email providers: Resend to send rank emails, and our mailbox host to receive and answer messages.</li>
         </List>
         <P>
           Some of these services store data outside India, mainly in the United States. We don&apos;t sell personal
