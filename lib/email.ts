@@ -82,9 +82,9 @@ export function emailHtml({
   return `<!doctype html><html><body style="margin:0;background:#0f1113;font-family:-apple-system,Segoe UI,Inter,Arial,sans-serif;color:#f2f4ee">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0f1113;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#16191b;border:1px solid #2c3134;border-radius:20px;padding:28px">
-<tr><td style="font-size:20px;font-weight:700;letter-spacing:-0.5px">claimfame<span style="color:#d1fe17">.lol</span></td></tr>
+<tr><td style="font-size:20px;font-weight:700;letter-spacing:-0.5px;color:#f2f4ee">claimfame<span style="color:#d1fe17">.lol</span></td></tr>
 <tr><td style="padding-top:22px;font-size:11px;letter-spacing:2px;color:#8f959a">${esc(eyebrow)}</td></tr>
-<tr><td style="padding-top:8px;font-size:26px;line-height:1.25;font-weight:700">${title}</td></tr>
+<tr><td style="padding-top:8px;font-size:26px;line-height:1.25;font-weight:700;color:#f2f4ee">${title}</td></tr>
 <tr><td style="padding-top:12px;font-size:15px;line-height:1.6;color:#c9cdc4">${body}</td></tr>
 ${image ? `<tr><td style="padding-top:18px"><img src="${esc(image.src)}" alt="${esc(image.alt)}" width="200" style="display:block;border-radius:14px;border:1px solid #2c3134"></td></tr>` : ""}
 <tr><td style="padding-top:18px">${buttons.map(btn).join("")}</td></tr>
