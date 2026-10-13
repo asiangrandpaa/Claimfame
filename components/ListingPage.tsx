@@ -4,13 +4,14 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { TOP_PREMIUM } from "@/lib/rank";
-import { LuArrowLeft, LuArrowRight, LuArrowUpRight, LuCrown, LuImage, LuMousePointerClick } from "react-icons/lu";
+import { LuArrowLeft, LuArrowRight, LuArrowUpRight, LuCrown, LuMousePointerClick } from "react-icons/lu";
 import { Avatar } from "@/components/Avatar";
 import { CopyLink } from "@/components/CopyLink";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { NicheIcon } from "@/components/NicheIcon";
 import { PlatformIcon } from "@/components/PlatformIcon";
+import { RankCardButton } from "@/components/RankCardButton";
 import { TimeAgo } from "@/components/TimeAgo";
 import { findListingId, getListingDetails, type ListingDetails } from "@/lib/data";
 import { dollars, fromCents } from "@/lib/format";
@@ -23,6 +24,7 @@ import {
   profileUrl,
   validateHandle,
 } from "@/lib/platforms";
+import { SITE } from "@/lib/site";
 import type { Platform } from "@/lib/types";
 
 // A listing's public page, at /product/<site> for businesses and /<platform>/<handle> for creators
@@ -196,14 +198,15 @@ function DetailsView({ details }: { details: ListingDetails }) {
             value={outboundUrl(listing.profile_url)}
             className="flex h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-medium transition hover:border-accent/60"
           />
-          <a
-            href={`/api/card/${listing.id}`}
-            target="_blank"
-            rel="noopener"
+          <RankCardButton
+            listingId={listing.id}
+            name={name}
+            rank={overall.rank}
+            nicheRank={niche.rank}
+            niche={listing.niche}
+            pageUrl={`${SITE.url}${listingPath(listing)}`}
             className="flex h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-medium transition hover:border-accent/60"
-          >
-            <LuImage className="h-4 w-4" aria-hidden /> Rank card
-          </a>
+          />
         </div>
       </section>
 

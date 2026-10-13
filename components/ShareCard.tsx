@@ -4,10 +4,20 @@ import confetti from "canvas-confetti";
 import { useEffect, useState } from "react";
 import { LuDownload, LuShare } from "react-icons/lu";
 
-type Props = { cardUrl: string; name: string; rank: number; nicheRank: number; niche: string; siteUrl: string };
+type Props = {
+  cardUrl: string;
+  name: string;
+  rank: number;
+  nicheRank: number;
+  niche: string;
+  siteUrl: string;
+  /** Confetti on mount: on for the post-payment page, off when opened from a listing page. */
+  celebrate?: boolean;
+};
 
-export function ShareCard({ cardUrl, name, rank, nicheRank, niche, siteUrl }: Props) {
+export function ShareCard({ cardUrl, name, rank, nicheRank, niche, siteUrl, celebrate = true }: Props) {
   const [file, setFile] = useState<File | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const slug =
     name
@@ -17,7 +27,7 @@ export function ShareCard({ cardUrl, name, rank, nicheRank, niche, siteUrl }: Pr
   const filename = `claimfame-${slug}-rank-${nicheRank}.png`;
 
   useEffect(() => {
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (celebrate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const colors = ["#d1fe17", "#f2f4ee", "#a6c912"];
       confetti({ particleCount: 140, spread: 80, origin: { y: 0.35 }, colors });
       setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.3 }, colors }), 350);
@@ -31,7 +41,7 @@ export function ShareCard({ cardUrl, name, rank, nicheRank, niche, siteUrl }: Pr
     return () => {
       cancelled = true;
     };
-  }, [cardUrl, filename]);
+  }, [cardUrl, filename, celebrate]);
 
   const download = () => {
     if (!file) return;
@@ -70,7 +80,11 @@ export function ShareCard({ cardUrl, name, rank, nicheRank, niche, siteUrl }: Pr
         alt={`Share card: ${name} is #${nicheRank} in ${niche} and #${rank} overall on claimfame.lol`}
         width={1080}
         height={1920}
-        className="aspect-[9/16] w-full max-w-[300px] rounded-2xl border border-line bg-surface shadow-[0_24px_80px_-24px] shadow-accent/25"
+        onLoad={() => setLoaded(true)}
+        // A tall card must still leave room for the buttons on short screens.
+        className={`aspect-[9/16] w-auto max-w-[300px] rounded-2xl border border-line bg-surface shadow-[0_24px_80px_-24px] shadow-accent/25 transition-opacity duration-300 ${
+          celebrate ? "w-full" : "max-h-[58dvh]"
+        } ${loaded ? "opacity-100" : "animate-pulse opacity-60"}`}
       />
       <div className="mt-6 grid w-full max-w-[340px] grid-cols-2 gap-2.5">
         <button

@@ -182,3 +182,32 @@ select:focus-visible,
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Popups (rank card): fade and rise in. */
+@keyframes cf-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cf-fade {
+  from {
+    opacity: 0;
+  }
+}
+dialog.cf-pop[open] {
+  animation: cf-pop 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.cf-pop[open]::backdrop {
+  animation: cf-fade 0.24s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.cf-pop[open],
+  dialog.cf-pop[open]::backdrop {
+    animation: none;
+  }
+}
