@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import Script from "next/script";
 import { PREVIEW, SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -40,6 +41,16 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${space.variable}`}>
+      <head>
+        {/* DataFast analytics (datafa.st), installed the way its Next.js guide describes. Sets analytics cookies;
+            disclosed in the Privacy Policy. */}
+        <Script
+          data-website-id="dfid_SZd49HsauhOhuy2uY1rBn"
+          data-domain="claimfame.lol"
+          src="https://datafa.st/js/script.js"
+          strategy="afterInteractive"
+        />
+      </head>
       <body className="min-h-dvh">
         {children}
         <Analytics />

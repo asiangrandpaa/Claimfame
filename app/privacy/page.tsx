@@ -15,7 +15,8 @@ export default function PrivacyPage() {
       intro={
         <p>
           This policy explains what {SITE.name}, run by {SITE.operator} ({SITE.location}), collects and why. We collect
-          as little as we can: there are no accounts, no ads, and no cookies of our own.
+          as little as we can: there are no accounts and no ads, and the only cookies are for counting visits (see
+          below).
         </p>
       }
     >
@@ -52,9 +53,11 @@ export default function PrivacyPage() {
       <Section title="If you just visit">
         <List>
           <li>
-            <b className="text-text">Visits.</b> We count visits with Vercel Web Analytics. It uses no cookies and
-            records pages viewed, where you came from, and your country, device, and browser type, only as totals. It
-            doesn&apos;t identify you.
+            <b className="text-text">Visits.</b> We count visits with Vercel Web Analytics (no cookies, totals only) and
+            DataFast. DataFast stores analytics cookies in your browser so a returning visitor is counted once, and
+            records pages viewed, where you came from, and your country, device, and browser type. Neither identifies
+            you by name, and neither is used for ads. See DataFast&apos;s{" "}
+            <A href="https://datafa.st/privacy-policy">privacy policy</A>.
           </li>
           <li>
             <b className="text-text">The &ldquo;online&rdquo; and &ldquo;visitors today&rdquo; numbers.</b> Each open
@@ -84,6 +87,7 @@ export default function PrivacyPage() {
             <A href={PAYMENT_PROVIDER.url}>{PAYMENT_PROVIDER.name}</A>, to run checkout and confirm payments;
           </li>
           <li>Vercel, to host the site and count visits;</li>
+          <li>DataFast, to count visits and see where visitors come from;</li>
           <li>Supabase, to store the board and run the live &ldquo;online&rdquo; and visitor counts;</li>
           <li>
             Meta&apos;s official Instagram API, unavatar.io, Google&apos;s favicon service, and GitHub, to fetch public
