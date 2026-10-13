@@ -79,6 +79,10 @@ export default function RulesPage() {
             are not allowed.
           </li>
           <li>Link shorteners are not allowed. Query parameters and tracking codes are stripped from links.</li>
+          <li>
+            Listings marked <b className="text-text">Complimentary</b> were placed free by claimfame. They rank by their
+            amount like any listing, but nobody paid for them, so they don&apos;t count toward paid totals.
+          </li>
         </List>
       </Section>
 

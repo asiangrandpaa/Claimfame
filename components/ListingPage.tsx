@@ -46,7 +46,7 @@ export async function listingMetadata(target: ListingTarget): Promise<Metadata> 
   const { listing, niche } = details;
   const name = listingName(listing);
   const title = `${name} · #${niche.rank} in ${listing.niche} · claimfame.lol`;
-  const description = `${name} is #${niche.rank} in ${listing.niche} on claimfame.lol, with ${fromCents(listing.total_cents)} paid.`;
+  const description = `${name} is #${niche.rank} in ${listing.niche} on claimfame.lol${listing.complimentary ? " (complimentary listing)" : `, with ${fromCents(listing.total_cents)} paid`}.`;
   // Shared links preview the listing itself, not the site-wide title from the layout.
   return {
     title,
@@ -161,14 +161,14 @@ function DetailsView({ details }: { details: ListingDetails }) {
             <p className="num font-display text-3xl font-semibold tracking-tight text-accent-fg">
               {fromCents(listing.total_cents)}
             </p>
-            <p className="text-xs text-muted">paid all-time</p>
+            <p className="text-xs text-muted">{listing.complimentary ? "complimentary" : "paid all-time"}</p>
           </div>
         </div>
 
         {listing.description && <p className="mt-5 text-[15px] leading-relaxed text-text/85">{listing.description}</p>}
 
         <dl className="mt-5 grid grid-cols-3 gap-2 text-sm sm:hidden">
-          <Fact label="Paid" value={fromCents(listing.total_cents)} accent />
+          <Fact label={listing.complimentary ? "Free" : "Paid"} value={fromCents(listing.total_cents)} accent />
           <Fact label="Clicks" value={listing.clicks.toLocaleString("en-US")} />
           <Fact label="Listed" value={<TimeAgo iso={listing.created_at} fallback="—" />} />
         </dl>
@@ -273,8 +273,10 @@ function DetailsView({ details }: { details: ListingDetails }) {
           <div>
             <dt className="font-medium text-text">Where does {name} rank?</dt>
             <dd className="mt-1 text-muted">
-              #{niche.rank} of {niche.of} in {listing.niche}, and #{overall.rank} of {overall.of} across the whole
-              board, with {fromCents(listing.total_cents)} paid in total.
+              #{niche.rank} of {niche.of} in {listing.niche}, and #{overall.rank} of {overall.of} across the whole board
+              {listing.complimentary
+                ? `, as a complimentary listing at ${fromCents(listing.total_cents)}.`
+                : `, with ${fromCents(listing.total_cents)} paid in total.`}
             </dd>
           </div>
           <div>

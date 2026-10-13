@@ -945,6 +945,11 @@ function Row({
             }`}
           >
             {dollars(row.total)}
+            {row.complimentary && (
+              <span className="mt-1 block text-right font-sans text-[9px] font-semibold tracking-[0.12em] text-muted">
+                COMPLIMENTARY
+              </span>
+            )}
           </span>
         </div>
         {business && row.description && <p className="mt-0.5 truncate text-[13px] text-muted">{row.description}</p>}

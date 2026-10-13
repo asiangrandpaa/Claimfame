@@ -20,6 +20,8 @@ export type Listing = {
   clicks: number;
   created_at: string;
   last_claimed_at: string;
+  /** A free placement added by claimfame: ranks like any listing, but shown as "Complimentary". */
+  complimentary: boolean;
 };
 
 export type BoardKey = "all" | "today";

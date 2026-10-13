@@ -31,7 +31,9 @@ async function LiveBoard() {
 async function FooterWithStats() {
   await connection();
   const listings = await getListings();
-  return <Footer revenueCents={listings.reduce((s, l) => s + l.total_cents, 0)} creators={listings.length} />;
+  // Complimentary listings rank, but they weren't paid for.
+  const paid = listings.filter((l) => !l.complimentary).reduce((s, l) => s + l.total_cents, 0);
+  return <Footer revenueCents={paid} creators={listings.length} />;
 }
 
 /** Shown for the moment before board data arrives (usually instant from cache). */

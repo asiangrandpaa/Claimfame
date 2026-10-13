@@ -29,7 +29,7 @@ export async function getListings(): Promise<Listing[]> {
   const { data, error } = await db
     .from("listings")
     .select(
-      "id, platform, handle, profile_url, avatar_url, niche, title, description, total_cents, today_cents, today_date, clicks, created_at, last_claimed_at",
+      "id, platform, handle, profile_url, avatar_url, niche, title, description, total_cents, today_cents, today_date, clicks, created_at, last_claimed_at, complimentary",
     )
     .eq("hidden", false)
     .gt("total_cents", 0)
@@ -47,6 +47,7 @@ export async function getListings(): Promise<Listing[]> {
     total_cents: Number(l.total_cents),
     clicks: Number(l.clicks),
     last_claimed_at: l.last_claimed_at ?? l.created_at,
+    complimentary: Boolean(l.complimentary),
     today_cents: today_date === today ? Number(l.today_cents) : 0,
   }));
 }
