@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LuAsterisk } from "react-icons/lu";
 import { fromCents } from "@/lib/format";
 import { Logo } from "./Logo";
+import { PlatformIcon } from "./PlatformIcon";
 
 const LINKS = [
   { href: "/rules", label: "Rules" },
@@ -35,6 +36,17 @@ export function Footer({ revenueCents, creators }: { revenueCents?: number; crea
         <div className="space-y-2">
           <Logo small />
           <p className="text-xs text-faint">A little fame. A lot of audacity.</p>
+          <p className="flex items-center gap-1.5 text-xs text-muted">
+            Built by
+            <a
+              href="https://instagram.com/aimchillin"
+              target="_blank"
+              rel="noopener"
+              className="flex items-center gap-1 font-medium text-text transition hover:text-accent-fg"
+            >
+              <PlatformIcon platform="instagram" className="h-3.5 w-3.5" /> @aimchillin
+            </a>
+          </p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted sm:ml-auto">
           {LINKS.map((l) => (
