@@ -60,11 +60,21 @@ function iconLinks(html: string, base: URL): URL[] {
   return found.sort((a, b) => b.score - a.score).map((f) => f.url);
 }
 
+/** Width of a PNG from its header, or null for other formats (those are accepted as they are). */
+function pngWidth(bytes: ArrayBuffer): number | null {
+  const b = new Uint8Array(bytes);
+  const isPng = b.length > 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
+  return isPng ? new DataView(bytes).getUint32(16) : null;
+}
+
 /**
- * The site's own icon, for sites the favicon services don't know yet (new domains, or SVG-only favicons).
- * Every URL here comes from a user-supplied site, so each request goes through the private-address guard.
+ * The icon a site declares for itself (<link rel="apple-touch-icon"> / "icon", then /apple-touch-icon.png).
+ * Checked before Google's favicon service, which often serves a stale or default favicon.ico (e.g. a
+ * framework's placeholder) instead of the brand's real icon. Tiny PNGs are skipped so a sharper
+ * source can win. Every URL comes from a user-supplied site, so each request goes through the
+ * private-address guard.
  */
-async function siteIcon(host: string): Promise<AvatarImage | null> {
+async function declaredIcon(host: string): Promise<AvatarImage | null> {
   const home = new URL(`https://${host}/`);
   const candidates: URL[] = [];
   try {
@@ -73,19 +83,24 @@ async function siteIcon(host: string): Promise<AvatarImage | null> {
       candidates.push(...iconLinks((await page.text()).slice(0, 200_000), page.finalUrl));
     }
   } catch {
-    // Unreachable homepage; still try the conventional paths below.
+    // Unreachable homepage; still try the conventional path below.
   }
-  candidates.push(new URL("/apple-touch-icon.png", home), new URL("/favicon.ico", home));
+  candidates.push(new URL("/apple-touch-icon.png", home));
+  return firstImage(candidates.slice(0, 5), 64);
+}
 
-  for (const url of candidates.slice(0, 5)) {
+async function firstImage(urls: URL[], minWidth = 0): Promise<AvatarImage | null> {
+  for (const url of urls) {
     try {
       const res = await fetchPublic(url);
       const type = res?.headers.get("content-type") ?? "";
       if (!res?.ok || !usableImage(type)) continue;
       const bytes = await res.arrayBuffer();
-      if (bytes.byteLength > 0 && bytes.byteLength <= MAX_BYTES) return { bytes, type, small: true };
+      if (bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) continue;
+      if ((pngWidth(bytes) ?? minWidth) < minWidth) continue;
+      return { bytes, type, small: true };
     } catch {
-      // Try the next candidate.
+      // Try the next one.
     }
   }
   return null;
@@ -93,17 +108,23 @@ async function siteIcon(host: string): Promise<AvatarImage | null> {
 
 /** Fetch a listing's current photo or logo, or null if there isn't one we can get. */
 export async function fetchAvatar(platform: Platform, handle: string): Promise<AvatarImage | null> {
+  if (platform === "website") {
+    const host = handle.split("/")[0];
+    // GitHub repos use the owner's avatar; every other site: its own declared icon, then Google's
+    // favicon service, then a bare /favicon.ico.
+    if (host === "github.com") return fetchImage(websiteLogoUrl(handle), true);
+    return (
+      (await declaredIcon(host)) ??
+      (await fetchImage(websiteLogoUrl(handle), true)) ??
+      (await firstImage([new URL(`https://${host}/favicon.ico`)]))
+    );
+  }
   const src =
     platform === "instagram"
       ? // The official API works from our servers; the page scrape only works from home connections (local dev).
         ((await instagramGraphPhoto(handle)) ?? (await instagramPhotoUrl(handle)))
-      : platform === "website"
-        ? websiteLogoUrl(handle)
-        : `https://unavatar.io/${platform}/${encodeURIComponent(handle)}?fallback=false`;
-  const found = src ? await fetchImage(src, platform === "instagram" || platform === "website") : null;
-  if (found || platform !== "website") return found;
-  // Google doesn't know this site's icon (often an SVG-only favicon): read it from the site itself.
-  return siteIcon(handle.split("/")[0]);
+      : `https://unavatar.io/${platform}/${encodeURIComponent(handle)}?fallback=false`;
+  return src ? fetchImage(src, platform === "instagram") : null;
 }
 
 async function fetchImage(src: string, small: boolean): Promise<AvatarImage | null> {
