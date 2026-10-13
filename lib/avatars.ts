@@ -10,7 +10,7 @@ const MAX_BYTES = 2_000_000;
 
 export type AvatarImage = { bytes: ArrayBuffer; type: string; small: boolean };
 
-// SVG is refused everywhere: it can carry scripts, and it would be served from our own domain.
+// SVG is never served as-is (it can carry scripts and would come from our own domain); it's rasterized to PNG.
 const usableImage = (type: string) => type.startsWith("image/") && !type.includes("svg");
 
 /**
@@ -47,12 +47,13 @@ function iconLinks(html: string, base: URL): URL[] {
     const rel = tag.match(/\brel=["']([^"']+)["']/i)?.[1].toLowerCase() ?? "";
     const href = tag.match(/\bhref=["']([^"']+)["']/i)?.[1];
     if (!href || !/(^|\s)(apple-touch-icon|icon)(\s|$)/.test(rel)) continue;
-    if (/\.svg(\?|#|$)/i.test(href) || /image\/svg/i.test(tag)) continue;
+    // SVG icons are allowed but tried last; firstImage turns them into PNG (see rasterize).
+    const svg = /\.svg(\?|#|$)/i.test(href) || /image\/svg/i.test(tag);
     const size = Number(tag.match(/\bsizes=["'](\d+)x\d+/i)?.[1] ?? 0);
     try {
       found.push({
         url: new URL(href.replaceAll("&amp;", "&"), base),
-        score: (rel.includes("apple") ? 1000 : 0) + size,
+        score: svg ? -1 : (rel.includes("apple") ? 1000 : 0) + size,
       });
     } catch {
       // Malformed href; skip it.
@@ -90,14 +91,45 @@ async function declaredIcon(host: string): Promise<AvatarImage | null> {
   return firstImage(candidates.slice(0, 5), 64);
 }
 
+/**
+ * An SVG icon drawn to a plain PNG on a white tile, so it can be served from our domain without any
+ * of the SVG's scripts or links (the PNG is just pixels). Null if it can't be rendered.
+ */
+async function rasterize(bytes: ArrayBuffer): Promise<AvatarImage | null> {
+  try {
+    // SVG favicons are often a single dark shape meant for a light browser tab, invisible on our dark
+    // board, so draw them on a white tile with some padding, like an app icon.
+    const white = { r: 255, g: 255, b: 255, alpha: 1 };
+    const out = await sharp(Buffer.from(bytes), { density: 300 })
+      .resize(200, 200, { fit: "contain", background: white })
+      .extend({ top: 28, bottom: 28, left: 28, right: 28, background: white })
+      .flatten({ background: white })
+      .png()
+      .toBuffer();
+    return {
+      bytes: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) as ArrayBuffer,
+      type: "image/png",
+      small: true,
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function firstImage(urls: URL[], minWidth = 0): Promise<AvatarImage | null> {
   for (const url of urls) {
     try {
       const res = await fetchPublic(url);
       const type = res?.headers.get("content-type") ?? "";
-      if (!res?.ok || !usableImage(type)) continue;
+      const svg = type.includes("svg");
+      if (!res?.ok || (!svg && !usableImage(type))) continue;
       const bytes = await res.arrayBuffer();
       if (bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) continue;
+      if (svg) {
+        const png = await rasterize(bytes);
+        if (png) return png;
+        continue;
+      }
       if ((pngWidth(bytes) ?? minWidth) < minWidth) continue;
       return { bytes, type, small: true };
     } catch {
