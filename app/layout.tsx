@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   // X shows this account on shared claimfame cards.
-  twitter: { site: "@claimfame_", creator: "@claimfame_" },
+  twitter: { card: "summary_large_image", site: "@claimfame_", creator: "@claimfame_" },
   // In preview, ask search engines not to index anything (robots.txt also blocks crawling).
   robots: PREVIEW ? { index: false, follow: false, googleBot: { index: false, follow: false } } : undefined,
 };
