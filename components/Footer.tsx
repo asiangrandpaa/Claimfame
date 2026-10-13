@@ -46,6 +46,17 @@ export function Footer({ revenueCents, creators }: { revenueCents?: number; crea
               <PlatformIcon platform="instagram" className="h-3.5 w-3.5" /> @aimchillin
             </a>
           </p>
+          <p className="flex items-center gap-1.5 text-xs text-muted">
+            Follow
+            <a
+              href="https://x.com/claimfame_"
+              target="_blank"
+              rel="noopener"
+              className="flex items-center gap-1 font-medium text-text transition hover:text-accent-fg"
+            >
+              <PlatformIcon platform="x" className="h-3.5 w-3.5" /> @claimfame_
+            </a>
+          </p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted sm:ml-auto">
           {LINKS.map((l) => (
