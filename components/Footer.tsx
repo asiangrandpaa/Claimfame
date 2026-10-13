@@ -35,7 +35,6 @@ export function Footer({ revenueCents, creators }: { revenueCents?: number; crea
       <div className="flex flex-col gap-5 border-t border-line pt-7 sm:flex-row sm:items-center">
         <div className="space-y-2">
           <Logo small />
-          <p className="text-xs text-faint">A little fame. A lot of audacity.</p>
           <p className="flex items-center gap-1.5 text-xs text-muted">
             Built by
             <a
