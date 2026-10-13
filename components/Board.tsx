@@ -870,7 +870,8 @@ function Row({
   const top = row.rank <= 3;
   const first = row.rank === 1;
   // Through /go so the visit is counted.
-  const open = () => window.open(`/go/${row.id}`, "_blank", "noopener,noreferrer");
+  // noopener only: the referrer stays on, so owners' analytics show claimfame.lol (origin only, never the page).
+  const open = () => window.open(`/go/${row.id}`, "_blank", "noopener");
   const domain = row.profile_url.replace(/^https:\/\//, "");
   const business = row.platform === "website";
   const size = first ? 52 : top ? 50 : 44;

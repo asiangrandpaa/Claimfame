@@ -189,7 +189,7 @@ function DetailsView({ details }: { details: ListingDetails }) {
           <a
             href={`/go/${listing.id}`}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener"
             className="flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover"
           >
             Visit {business ? "site" : "profile"} <LuArrowUpRight className="h-4 w-4" aria-hidden />

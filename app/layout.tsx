@@ -18,6 +18,8 @@ const space = Space_Grotesk({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
+  // Other sites see visits as coming from claimfame.lol (the origin only, never the page path).
+  referrer: "strict-origin-when-cross-origin",
   title: "claimfame.lol — Pay to rank on the public leaderboard",
   description:
     "claimfame is a public leaderboard for creators and businesses. Claim your rank, back your favorite creator, and make a little noise.",
