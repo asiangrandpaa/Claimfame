@@ -816,8 +816,9 @@ export function Board({ listings }: { listings: Listing[] }) {
                     : "Nobody is on this board yet."}
                 </p>
               ) : (
-                <ol className="mt-4 space-y-3">
-                  {sideBoard.slice(0, 5).map((r) => (
+                // Today shows everyone who claimed today (scrolling once it's long); all-time previews the top 5.
+                <ol className="-mr-2 mt-4 max-h-[26rem] space-y-3 overflow-y-auto pr-2">
+                  {(sideTab === "today" ? sideBoard : sideBoard.slice(0, 5)).map((r) => (
                     <li key={r.id} className="flex items-center gap-2.5 text-sm">
                       <span className="num w-5 font-display text-xs text-faint">{String(r.rank).padStart(2, "0")}</span>
                       <Avatar src={r.avatar_url} handle={r.handle} size={28} square={r.platform === "website"} />
