@@ -1,4 +1,5 @@
 import "server-only";
+import sharp from "sharp";
 import { instagramGraphPhoto } from "./instagram";
 import { fetchPublic } from "./siteinfo";
 import type { Platform } from "./types";
@@ -106,8 +107,39 @@ async function firstImage(urls: URL[], minWidth = 0): Promise<AvatarImage | null
   return null;
 }
 
+const MAX_SIDE = 320;
+
+/**
+ * Logos and photos are shown at 24–300px, but some sites serve huge icons (one was 1254px / 1.1MB).
+ * Shrink anything bigger than MAX_SIDE to a PNG at that size so the board stays light. Animated or
+ * unreadable images are passed through unchanged.
+ */
+async function shrink(img: AvatarImage): Promise<AvatarImage> {
+  try {
+    const meta = await sharp(img.bytes).metadata();
+    if ((meta.pages ?? 1) > 1 || Math.max(meta.width ?? 0, meta.height ?? 0) <= MAX_SIDE) return img;
+    // Photos stay JPEG (as PNG they'd get bigger); logos and icons become PNG to keep transparency.
+    const photo = meta.format === "jpeg" || meta.format === "webp";
+    const resized = sharp(img.bytes).resize(MAX_SIDE, MAX_SIDE, { fit: "inside" });
+    const out = photo
+      ? await resized.jpeg({ quality: 85, mozjpeg: true }).toBuffer()
+      : await resized.png({ compressionLevel: 9 }).toBuffer();
+    // Never serve something heavier than the original.
+    if (out.byteLength >= img.bytes.byteLength) return img;
+    const bytes = out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) as ArrayBuffer;
+    return { bytes, type: photo ? "image/jpeg" : "image/png", small: img.small };
+  } catch {
+    return img;
+  }
+}
+
 /** Fetch a listing's current photo or logo, or null if there isn't one we can get. */
 export async function fetchAvatar(platform: Platform, handle: string): Promise<AvatarImage | null> {
+  const img = await findAvatar(platform, handle);
+  return img && shrink(img);
+}
+
+async function findAvatar(platform: Platform, handle: string): Promise<AvatarImage | null> {
   if (platform === "website") {
     const host = handle.split("/")[0];
     // GitHub repos use the owner's avatar; every other site: its own declared icon, then Google's
