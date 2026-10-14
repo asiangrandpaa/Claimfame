@@ -359,6 +359,13 @@ export function Board({ listings }: { listings: Listing[] }) {
             <StepButton dir={1} onStep={step} className="h-10 w-10 border border-accent/20 sm:h-12 sm:w-12" />
           </div>
 
+          {!existing && (
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">
+              Pay once to put your link on a public leaderboard that sends visitors your way, ranked by who has paid the
+              most.
+            </p>
+          )}
+
           {/* Only shown for a listing that's already on the board: what checkout will actually charge. */}
           {existing && (
             <p className="mt-4 text-sm text-muted">
