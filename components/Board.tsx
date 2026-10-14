@@ -24,6 +24,7 @@ import {
   isNicheFor,
   type ListingKind,
   NICHES,
+  OTHER,
   nichesFor,
   shortNiche,
 } from "@/lib/niches";
@@ -124,7 +125,23 @@ export function Board({ listings }: { listings: Listing[] }) {
   const scope = existing && nicheFilter !== "all" ? existing.niche : nicheFilter;
   const ofType = type === "all" ? listings : listings.filter((l) => kindOf(l.platform) === type);
   const inScope = scope === "all" ? ofType : ofType.filter((l) => l.niche === scope);
-  const chipNiches = type === "creator" ? CREATOR_NICHES : type === "business" ? BUSINESS_CATEGORIES : NICHES;
+  // Chips: categories that have listings first, businesses before creators, most listed first;
+  // empty categories after them (businesses first again), and "Other" always last.
+  const nicheCounts = new Map<string, number>();
+  for (const l of ofType) nicheCounts.set(l.niche, (nicheCounts.get(l.niche) ?? 0) + 1);
+  const isBusiness = (n: string) => (BUSINESS_CATEGORIES as readonly string[]).includes(n);
+  const chipNiches = [
+    ...(type === "creator" ? CREATOR_NICHES : type === "business" ? BUSINESS_CATEGORIES : NICHES),
+  ].sort((a, b) => {
+    const ca = nicheCounts.get(a) ?? 0;
+    const cb = nicheCounts.get(b) ?? 0;
+    return (
+      Number(a === OTHER) - Number(b === OTHER) ||
+      Number(cb > 0) - Number(ca > 0) ||
+      Number(isBusiness(b)) - Number(isBusiness(a)) ||
+      cb - ca
+    );
+  });
   const board = rankBoard(inScope, tab);
   // The sidebar previews whichever board isn't showing in the main list.
   const sideTab: BoardKey = tab === "today" ? "all" : "today";
